@@ -1,0 +1,20 @@
+#!/bin/sh
+# sxn-picom: start picom with the user's ~/.config/picom.conf, unless the display
+# has no GPU acceleration.
+#
+# picom.conf uses the glx backend with vsync, right for a real GPU. Without one
+# (a VM's virtio, bochs, qxl or VMware display, or no DRM driver at all) glx runs
+# on llvmpipe, picom barely redraws, and the desktop looks frozen: windows change
+# but the screen doesn't. There it uses the xrender backend, without vsync.
+# Options given on the command line win over picom.conf.
+accel=no
+for d in /sys/class/drm/card[0-9]*/device/driver; do
+  [ -e "$d" ] || continue
+  case "$(basename "$(readlink -f "$d")")" in
+    i915|xe|amdgpu|radeon|nouveau|nvidia) accel=yes ;;
+  esac
+done
+if [ "$accel" = yes ]; then
+  exec picom "$@"
+fi
+exec picom --backend xrender --no-vsync "$@"

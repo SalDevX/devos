@@ -112,6 +112,10 @@ for d in "${DROP[@]}"; do rm -rf "${stage:?}/$d"; done
 # Dock pins of apps the ISO doesn't carry: Flatpaks and your web apps.
 pins="$stage/.config/scionux/dock/pins"
 [[ -f $pins ]] && sed -i -E '/^(ai\.storyteller|com\.alientechsoftware|com\.stremio|io\.github\.billsecond|sxn-webapp-|devos-webapp-|disktree)/d' "$pins"
+# picom starts through sxn-picom, which falls back to a backend a display
+# without GPU acceleration (a VM) can draw with
+compo="$stage/.config/autostart/composit.desktop"
+[[ -f $compo ]] && sed -i 's|^Exec=picom\b|Exec=sxn-picom|' "$compo"
 
 # Anything else that opens an app from a browser profile (Brave's --app-id) goes
 # too, with the panel plugin it sat in, so the panel has no dead launcher.
