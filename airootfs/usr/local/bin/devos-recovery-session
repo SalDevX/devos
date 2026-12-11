@@ -1,0 +1,42 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# DevOS Recovery session — selectable from the SDDM greeter as
+# "DevOS Recovery (clean config)".
+#
+# Why this exists: a corrupt ~/.config/xfce4 (e.g. a saved-session file that
+# makes xfce4-session segfault in xfsm_manager_register_client) makes the normal
+# Xfce session die the instant you log in, and SDDM just bounces you back to the
+# greeter — a full lockout with no way in from the machine itself. This session
+# starts a NORMAL Xfce desktop but with a PRISTINE, throwaway config, so a broken
+# ~/.config can never keep you out.
+#
+# Mechanism: point XDG_CONFIG_HOME / XDG_CACHE_HOME at a fresh temp dir before
+# launching Xfce, so every XDG app reads defaults instead of the (possibly
+# broken) ~/.config. Your real ~/.config is left completely untouched and is
+# reachable from a terminal / file manager in this session — open it, delete or
+# fix the offending file (or run:  rm -rf ~/.cache/sessions ~/.config/dconf/user;
+# or reseed:  rsync -a --delete /etc/skel/.config/xfce4/ ~/.config/xfce4/  ),
+# log out, then log back into your normal Xfce session.
+#
+# The session is ephemeral by design: anything written under the temp dirs is
+# discarded on logout. Exec is the same `startxfce4` the normal xfce.desktop
+# session uses (SDDM has already started X; startxfce4 runs the session in it).
+set -u
+
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/devos-recovery.XXXXXX" 2>/dev/null)" || TMP="/tmp/devos-recovery.$$"
+mkdir -p "$TMP/config" "$TMP/cache"
+export XDG_CONFIG_HOME="$TMP/config"
+export XDG_CACHE_HOME="$TMP/cache"
+
+# Obvious plain backdrop so it's clear you're in the recovery session.
+xsetroot -solid '#1d1f21' 2>/dev/null || true
+
+# Full Xfce desktop with the clean config. If it somehow still fails, fall back
+# to whatever terminal exists so the machine stays recoverable.
+startxfce4 && exit 0
+for term in xfce4-terminal xterm; do
+    if command -v "$term" >/dev/null 2>&1; then
+        exec "$term"
+    fi
+done
+exec /bin/sh -l

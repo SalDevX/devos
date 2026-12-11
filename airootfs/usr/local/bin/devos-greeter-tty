@@ -1,0 +1,18 @@
+#!/bin/sh
+# Switch from the SDDM greeter to a TTY login prompt (run as root by
+# devos-greeter-tty.service). Takes no input from the greeter.
+set -eu
+
+# Prefer an idle login prompt that is already open, else a VT nobody is using.
+used=$(loginctl list-sessions --no-legend | awk '{print $1}' | while read -r s; do
+    loginctl show-session "$s" -p VTNr --value 2>/dev/null || true
+done)
+in_use() { printf '%s\n' "$used" | grep -qx "$1"; }
+
+for n in 3 4 5 6; do
+    in_use "$n" && continue
+    systemctl start "getty@tty$n.service"
+    exec chvt "$n"
+done
+echo "no free VT between tty3 and tty6" >&2
+exit 1

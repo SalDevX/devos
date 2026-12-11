@@ -1,0 +1,17 @@
+[Unit]
+Description=DevOS Touch Bar init — mask usbmuxd (iBridge conflict) + bind both iBridge HID interfaces to apple-ibridge
+Documentation=https://wiki.t2linux.org/
+DefaultDependencies=no
+After=systemd-modules-load.service
+# Triggered by 60-devos-touchbar.rules (ENV{SYSTEMD_WANTS}) when the iBridge appears —
+# NOT enabled globally, so it only ever runs on a machine that actually has a Touch Bar.
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# usbmuxd breaks the iBridge HID init; mask it transiently + stop it now. Then run the
+# bind helper, which loads the driver and forces BOTH iBridge HID interfaces onto
+# apple-ibridge-hid — hid-sensor-hub otherwise steals the 2nd (sensor) interface, and
+# apple_ib_tb needs BOTH to light the Touch Bar display. '-' = best-effort.
+ExecStart=-/usr/bin/systemctl mask --runtime --now usbmuxd.service usbmuxd.socket
+ExecStart=-/usr/local/bin/devos-touchbar-bind

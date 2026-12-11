@@ -1,0 +1,15 @@
+[Unit]
+Description=DevOS Broadcom Wi-Fi driver auto-select (wl vs brcmfmac)
+Documentation=man:modprobe.d(5)
+After=systemd-modules-load.service
+Wants=network-pre.target
+Before=network-pre.target NetworkManager.service
+ConditionVirtualization=!container
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/devos-wifi-driver
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,16 @@
+[Unit]
+Description=DevOS Broadcom Mac Wi-Fi firmware stager (BCM4364/4377/4378)
+Documentation=file:/usr/local/bin/devos-wifi-firmware
+After=systemd-modules-load.service
+Wants=network-pre.target
+# Must land the firmware BEFORE the driver selector loads brcmfmac.
+Before=devos-wifi-driver.service network-pre.target NetworkManager.service
+ConditionVirtualization=!container
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/devos-wifi-firmware
+
+[Install]
+WantedBy=multi-user.target

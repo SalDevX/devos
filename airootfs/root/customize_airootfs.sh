@@ -100,6 +100,12 @@ systemctl --global enable libinput-gestures.service >/dev/null 2>&1 || true
 # are enabled at FIRST BOOT on the real target, not here.
 systemctl enable devos-firstboot.service >/dev/null 2>&1 || true
 
+# Xfce's experimental Wayland session (xfce4-session ships it) breaks DevOS,
+# which is X11-only: SDDM would offer it in the session menu. pacstrap installed
+# xfce4-session before the airootfs overlay brought zz-devos-no-wayland-session.hook,
+# so remove it here once; the hook re-removes it after later upgrades.
+rm -f /usr/share/wayland-sessions/xfce-wayland.desktop
+
 # NOTE: SDDM (the macOS greeter) is intentionally NOT enabled on the live ISO.
 # The live boot stays agetty->startx->XFCE (which auto-launches Calamares). The
 # Calamares installer (devossetup / install.sh) enables sddm, sets

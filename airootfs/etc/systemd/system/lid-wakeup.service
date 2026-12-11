@@ -1,0 +1,21 @@
+[Unit]
+Description=Arm USB controller (XHC1) as ACPI wake source; keep lid (LID0) disabled
+Documentation=man:systemd.special(7)
+After=multi-user.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Wake on keyboard/trackpad (XHC1), NOT on lid-open. Arming LID0 on this Apple
+# EC makes the *closed* lid re-assert a wake immediately, so the machine bounces
+# straight back out of S3. Policy: ensure XHC1 ENABLED and LID0 DISABLED.
+# Each echo into /proc/acpi/wakeup TOGGLES the source, so guard with grep and
+# only flip when it's in the wrong state. Trailing `true` keeps the unit green.
+# Node names (XHC1/LID0) are Apple-specific; on hardware that lacks them the grep
+# simply never matches and this is a no-op. /proc/acpi/wakeup resets to defaults
+# every boot, so this must run at boot (not before sleep) to persist the fix.
+ExecStart=/bin/sh -c 'grep -q "XHC1.*disabled" /proc/acpi/wakeup && echo XHC1 > /proc/acpi/wakeup; true'
+ExecStart=/bin/sh -c 'grep -q "LID0.*enabled"  /proc/acpi/wakeup && echo LID0 > /proc/acpi/wakeup; true'
+
+[Install]
+WantedBy=multi-user.target

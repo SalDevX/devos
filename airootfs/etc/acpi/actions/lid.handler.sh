@@ -170,8 +170,11 @@ if [ "$LID_STATE" = "open" ]; then
     # Outputs just moved; re-attach the dock to the new primary.
     reanchor_plank
 
-    # Start xfdashboard if not already running
-    if [ -n "$ACTIVE_USER" ] && ! pgrep -u "$ACTIVE_USER" xfdashboard >/dev/null; then
+    # Start xfdashboard if not already running -- Xfce only. The devos dwm
+    # session (dwm running for the user) brings its own dashboard, and
+    # Xfce's must not start inside it.
+    if [ -n "$ACTIVE_USER" ] && ! pgrep -u "$ACTIVE_USER" -x dwm >/dev/null \
+        && ! pgrep -u "$ACTIVE_USER" xfdashboard >/dev/null; then
         su - "$ACTIVE_USER" -c "sleep 2; $SESSION_ENV /usr/bin/xfdashboard &"
     fi
 

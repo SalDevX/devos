@@ -1,0 +1,15 @@
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Target = usr/share/wayland-sessions/xfce-wayland.desktop
+
+[Action]
+# DevOS is X11-only (picom, libinput-gestures, the xrandr display hook). XFCE's
+# experimental Wayland session, if offered by SDDM and selected, has no DISPLAY
+# -> the zsh login shell's .zprofile startx fallback hijacks it into a nested
+# second X server (double-X, big black gap, /etc/xprofile skipped). Re-remove it
+# after any xfce4-session install/upgrade restores it. Named zz-* so it runs last.
+Description = DevOS: remove the Wayland XFCE session (DevOS is X11-only)
+When = PostTransaction
+Exec = /usr/bin/rm -f /usr/share/wayland-sessions/xfce-wayland.desktop /usr/local/share/wayland-sessions/xfce-wayland.desktop

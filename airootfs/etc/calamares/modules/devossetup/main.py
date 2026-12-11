@@ -182,6 +182,9 @@ def run():
     # enabled on the live ISO (that stays agetty->startx), so enable it here and
     # switch the default target to graphical so the greeter actually starts.
     _enable(["enable", "sddm"])
+    # The greeter's "exit to shell" button: it writes /run/devos-greeter/tty-request,
+    # this path unit sees it and opens a TTY login prompt. Mirrored by install.sh.
+    _enable(["enable", "devos-greeter-tty.path"])
     _enable(["set-default", "graphical.target"])
     # Arch's Qt6 sddm daemon launches the Qt5 /usr/bin/sddm-greeter by default,
     # which exits 127 on DevOS (no Qt5 runtime). Point it at the Qt6 greeter.

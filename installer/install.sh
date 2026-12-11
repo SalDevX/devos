@@ -85,6 +85,8 @@ arch-chroot "$ROOT" systemctl enable devos-firstboot.service 2>/dev/null || true
 # the Qt6 binary (Arch's Qt6 daemon launches the Qt5 one -> exit 127 on DevOS).
 # Mirror of devossetup.
 arch-chroot "$ROOT" systemctl enable sddm 2>/dev/null || true
+# The greeter's "exit to shell" button (mirror of devossetup).
+arch-chroot "$ROOT" systemctl enable devos-greeter-tty.path 2>/dev/null || true
 arch-chroot "$ROOT" systemctl set-default graphical.target 2>/dev/null || true
 ln -sf /usr/bin/sddm-greeter-qt6 "$ROOT/usr/bin/sddm-greeter"
 

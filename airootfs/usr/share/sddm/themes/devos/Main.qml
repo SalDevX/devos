@@ -128,6 +128,18 @@ Rectangle {
             for (var rr = 0; rr < 2; rr++)
                 for (var k = 0; k < 3; k++)
                     ctx.fillRect(kx + k * gap, ky + rr * h * 0.16, ks, ks)
+        } else if (kind === "tty") {
+            var tl = ctx.lineWidth
+            root.roundRect(ctx, tl, h * 0.17, w - 2 * tl, h * 0.66, h * 0.12); ctx.stroke()
+            ctx.beginPath()
+            ctx.moveTo(w * 0.27, h * 0.37); ctx.lineTo(w * 0.42, h * 0.50); ctx.lineTo(w * 0.27, h * 0.63)
+            ctx.stroke()
+            ctx.beginPath(); ctx.moveTo(w * 0.52, h * 0.64); ctx.lineTo(w * 0.72, h * 0.64); ctx.stroke()
+        } else if (kind === "menu") {
+            var pad = w * 0.18, rows = [h * 0.32, h * 0.50, h * 0.68]
+            for (var mi = 0; mi < 3; mi++) {
+                ctx.beginPath(); ctx.moveTo(pad, rows[mi]); ctx.lineTo(w - pad, rows[mi]); ctx.stroke()
+            }
         }
     }
 
@@ -164,10 +176,9 @@ Rectangle {
     // ---- TOP-RIGHT status cluster: battery · keyboard · clock ---------------
     Row {
         id: statusBar
-        anchors.top: parent.top
-        anchors.right: parent.right
-        anchors.topMargin: Math.round(root.height * 0.028)
-        anchors.rightMargin: Math.round(root.height * 0.032)
+        anchors.verticalCenter: sessionMenuButton.verticalCenter
+        anchors.right: sessionMenuButton.left
+        anchors.rightMargin: Math.round(root.height * 0.026)
         spacing: Math.round(root.height * 0.024)
         property real fs: Math.round(root.height * 0.020)
         property color fg: "#f2ffffff"
@@ -346,7 +357,7 @@ Rectangle {
         }
     }
 
-    // ---- bottom: icon-only power glyphs (sleep · restart · power) -----------
+    // ---- bottom: icon-only glyphs (shell · sleep · restart · power) ---------
     Row {
         id: powerRow
         anchors.horizontalCenter: parent.horizontalCenter
@@ -354,6 +365,8 @@ Rectangle {
         anchors.bottomMargin: Math.round(root.height * 0.055)
         spacing: Math.round(root.width * 0.045)
         property real sz: Math.round(root.height * 0.032)
+        GlyphButton { width: powerRow.sz; height: powerRow.sz; kind: "tty"
+                      action: function() { root.exitToTty() } }
         GlyphButton { width: powerRow.sz; height: powerRow.sz; kind: "sleep"
                       action: function() { sddm.suspend() } }
         GlyphButton { width: powerRow.sz; height: powerRow.sz; kind: "restart"
@@ -362,10 +375,112 @@ Rectangle {
                       action: function() { sddm.powerOff() } }
     }
 
+    // ---- session selector : hamburger menu (top-right corner) --------------
+    // The macOS-minimalist greeter shipped with NO session picker and logged in
+    // with a fixed sessionModel.lastIndex, so a user whose normal Xfce session is
+    // wedged by a corrupt ~/.config could not pick the failsafe "DevOS Recovery
+    // (clean config)" session — a full lockout. A hamburger glyph in the very
+    // top-right corner opens this dropdown; doLogin() uses root.sessionIndex.
+    property int sessionIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
+
+    GlyphButton {
+        id: sessionMenuButton
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.topMargin: Math.round(root.height * 0.026)
+        anchors.rightMargin: Math.round(root.height * 0.032)
+        width: Math.round(root.height * 0.034)
+        height: Math.round(root.height * 0.034)
+        kind: "menu"
+        action: function() { sessionMenu.opened ? sessionMenu.close() : sessionMenu.open() }
+    }
+
+    Popup {
+        id: sessionMenu
+        parent: sessionMenuButton
+        y: sessionMenuButton.height + Math.round(root.height * 0.012)
+        x: sessionMenuButton.width - width
+        width: Math.max(220, Math.round(root.width * 0.16))
+        padding: Math.round(root.height * 0.007)
+        modal: false; focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        background: Rectangle {
+            radius: Math.round(root.height * 0.012)
+            color: "#ec101014"
+            border.color: "#33ffffff"; border.width: 1
+        }
+        enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 110 } }
+        exit:  Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 90 } }
+        contentItem: ListView {
+            implicitHeight: contentHeight
+            model: sessionModel
+            spacing: 2
+            interactive: false
+            delegate: Rectangle {
+                width: ListView.view.width
+                height: Math.round(root.height * 0.042)
+                radius: Math.round(root.height * 0.008)
+                color: itemMouse.containsMouse ? "#33ffffff"
+                       : (index === root.sessionIndex ? "#1fffffff" : "transparent")
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left; anchors.leftMargin: 14
+                    anchors.right: dot.left; anchors.rightMargin: 8
+                    text: model.name
+                    color: "white"; style: Text.Outline; styleColor: "#55000000"
+                    font.family: "Geist"; font.pixelSize: Math.round(root.height * 0.0165)
+                    elide: Text.ElideRight
+                }
+                Rectangle {
+                    id: dot
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.right: parent.right; anchors.rightMargin: 14
+                    visible: index === root.sessionIndex
+                    width: Math.round(root.height * 0.008); height: width
+                    radius: width / 2; color: "white"
+                }
+                MouseArea {
+                    id: itemMouse
+                    anchors.fill: parent
+                    hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        root.sessionIndex = index
+                        sessionMenu.close()
+                        pw.forceActiveFocus()
+                    }
+                }
+            }
+        }
+    }
+
+    // ---- exit to shell -----------------------------------------------------
+    // SDDM gives themes no way to switch VT, so write a request file that
+    // devos-greeter-tty.path watches; its root service opens a TTY login prompt.
+    // Needs QML_XHR_ALLOW_FILE_WRITE=1 (sddm.conf.d/devos-tty.conf).
+    // Local-file XHRs always report status 0: only a successful write reaches
+    // HEADERS_RECEIVED, so anything else lets ttyTimeout report the failure.
+    Timer {
+        id: ttyTimeout; interval: 1500
+        onTriggered: {
+            status.color = "#ffbdbd"
+            status.text = "Couldn't open a terminal"
+        }
+    }
+    function exitToTty() {
+        status.text = ""
+        ttyTimeout.restart()
+        var xhr = new XMLHttpRequest()
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === XMLHttpRequest.HEADERS_RECEIVED) ttyTimeout.stop()
+        }
+        xhr.open("PUT", "file:///run/devos-greeter/tty-request")
+        xhr.send("tty\n")
+    }
+
     // ---- behaviour ---------------------------------------------------------
     function doLogin() {
         status.text = ""
-        sddm.login(root.loginUser(), pw.text, sessionModel.lastIndex)
+        sddm.login(root.loginUser(), pw.text, root.sessionIndex)
     }
 
     Connections {
