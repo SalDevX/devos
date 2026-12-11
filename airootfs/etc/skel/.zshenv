@@ -47,7 +47,12 @@ export TMUX_CONF="$HOME/.tmux/.tmux.conf"
 export LADSPA_PATH="/usr/lib/ladspa"
 
 # ── Misc ──
-export XAUTHORITY="$HOME/.Xauthority"
+# SDDM (installed system) sets XAUTHORITY to its own per-session cookie file and
+# its Xsession re-execs THIS login shell — so never clobber an inherited value
+# or the X session can't authenticate to :0 ("Authorization required" -> the
+# greeter bounces straight back to login). Default to ~/.Xauthority only when
+# unset, i.e. the live-ISO agetty->startx path.
+export XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}"
 # Personal values (registration codes, tokens) belong in ~/.zshenv.secret
 # (sourced below if present, never shipped) — not here.
 

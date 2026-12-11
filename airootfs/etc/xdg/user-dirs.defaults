@@ -1,0 +1,11 @@
+# The folders xdg-user-dirs-update makes in a new home at its first login;
+# from the build machine's ~/.config/user-dirs.dirs, by tools/mirror-host.sh.
+DESKTOP=Desktop
+DOWNLOAD=Downloads
+TEMPLATES=Templates
+PUBLICSHARE=Public
+DOCUMENTS=Documents
+MUSIC=Music
+PICTURES=Pictures
+VIDEOS=Videos
+PROJECTS=Projects

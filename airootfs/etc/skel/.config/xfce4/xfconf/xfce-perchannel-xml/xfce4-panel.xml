@@ -42,7 +42,6 @@
         <value type="int" value="2"/>
         <value type="int" value="29"/>
         <value type="int" value="18"/>
-        <value type="int" value="15"/>
         <value type="int" value="1"/>
         <value type="int" value="13"/>
         <value type="int" value="17"/>
@@ -307,11 +306,6 @@
     </property>
     <property name="plugin-9" type="string" value="separator">
       <property name="style" type="uint" value="0"/>
-    </property>
-    <property name="plugin-15" type="string" value="launcher">
-      <property name="items" type="array">
-        <value type="string" value="17879767213.desktop"/>
-      </property>
     </property>
     <property name="plugin-37" type="string" value="launcher">
       <property name="items" type="array">

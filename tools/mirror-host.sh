@@ -27,9 +27,10 @@ HOST_NAME="$(cat /etc/hostname 2>/dev/null || hostname)"
 
 ALLOW=(
   # shell, terminal, X
-  # (.zshenv and .xinitrc are the profile's own: its XAUTHORITY fix for SDDM
-  # logins and the live session's display and panel hooks must stay.)
-  .bash_profile .bashrc .bash_logout .profile .zprofile .zshrc .p10k.zsh .zsh
+  # (.xinitrc is the profile's own: the live session's display and panel hooks
+  # must stay. .zshenv comes from the machine, whose copy keeps the XAUTHORITY
+  # SDDM sets; the profile's old one overwrote it and no X login could start.)
+  .bash_profile .bashrc .bash_logout .profile .zprofile .zshenv .zshrc .p10k.zsh .zsh
   .tmux .tmux.conf .tmux.conf.local
   .xprofile .xbindkeysrc .Xmodmap .Xmodmap.normal
   # Xfce and its panel, dock and dashboard; GTK and Qt
@@ -71,6 +72,8 @@ EXCLUDES=(
   'displays.xml'
   # web apps from your own browser profile, and Flatpaks the ISO doesn't carry
   'brave-*-Default*' 'com.stremio.*'
+  # xfdesktop's icon positions: the names of the files on your Desktop
+  'icons.screen*.yaml'
 )
 # The profile's own files inside mirrored folders: kept as skel has them.
 KEEP=(
@@ -90,6 +93,10 @@ DROP=(
   .config/folio/bookmarks.json .config/gtk-3.0/bookmarks
   # nvim: plugins and their lockfile state download on first start
   .config/nvim/lazy-lock.json .config/nvim/nvim-pack-lock.json
+  # the folder list: it names folders a new home doesn't have, and
+  # xdg-user-dirs-update then points them all at the home. It becomes
+  # /etc/xdg/user-dirs.defaults below, which makes them at the first login.
+  .config/user-dirs.dirs
 )
 
 stage="$(mktemp -d)"
@@ -117,14 +124,20 @@ pins="$stage/.config/scionux/dock/pins"
 compo="$stage/.config/autostart/composit.desktop"
 [[ -f $compo ]] && sed -i 's|^Exec=picom\b|Exec=sxn-picom|' "$compo"
 
-# Anything else that opens an app from a browser profile (Brave's --app-id) goes
-# too, with the panel plugin it sat in, so the panel has no dead launcher.
+# Anything else that opens an app from a browser profile (Brave's --app-id), or
+# runs a program from your home that the ISO doesn't carry, goes too, with the
+# panel plugin it sat in, so the panel has no dead launcher.
 python3 - "$stage" <<'PY'
 import pathlib, re, shutil, sys
 root = pathlib.Path(sys.argv[1])
+def dead(text):
+    if "--app-id=" in text:
+        return True
+    m = re.search(r'^Exec="?/home/[^/]+/([^ "\n]+)', text, re.M)
+    return bool(m) and not (root / m.group(1)).exists()
 gone = set()
-for f in root.rglob("*.desktop"):
-    if "--app-id=" in f.read_text(errors="ignore"):
+for f in sorted(root.rglob("*.desktop")):
+    if f.exists() and dead(f.read_text(errors="ignore")):
         if re.fullmatch(r"launcher-\d+", f.parent.name):
             gone.add(f.parent.name.split("-")[1]); shutil.rmtree(f.parent)
         else:
@@ -182,6 +195,16 @@ if p.exists():
                keep_if_shipped, p.read_text())
     p.write_text(x)
 PY
+
+# The folders a new home gets, from this machine's own list.
+if [[ -f $SRC/.config/user-dirs.dirs ]]; then
+  mkdir -p "$SKEL/../xdg"
+  {
+    echo "# The folders xdg-user-dirs-update makes in a new home at its first login;"
+    echo "# from the build machine's ~/.config/user-dirs.dirs, by tools/mirror-host.sh."
+    sed -n -E 's|^XDG_([A-Z]+)_DIR="\$HOME/([^"]+)"$|\1=\2|p' "$SRC/.config/user-dirs.dirs"
+  } > "$SKEL/../xdg/user-dirs.defaults"
+fi
 
 # 4. into skel, path by path (under their new names)
 kept="$(mktemp -d)"
