@@ -1,0 +1,107 @@
+#!/bin/bash
+# Opens what the YouTube web app (or any Brave/Chromium tab) is playing in mpv,
+# at the same second, and pauses it in the browser.
+#   yt-mpv            the browser's playing (else paused) video
+#   yt-mpv <url>      that address
+#
+# The browser's MPRIS gives the title, channel and position but no address;
+# the address comes from Brave's history, where the page's title is the
+# video's title followed by " - YouTube". If history hasn't caught up yet, it
+# searches YouTube for the title and channel with yt-dlp.
+
+set -uo pipefail
+
+history_db="${XDG_CONFIG_HOME:-$HOME/.config}/BraveSoftware/Brave-Browser/Default/History"
+log="${XDG_STATE_HOME:-$HOME/.local/state}/yt-mpv.log"   # mpv's warnings and errors
+
+say() {
+  notify-send -i mpv "mpv" "$1" 2>/dev/null
+  echo "yt-mpv: $1" >&2
+}
+
+# The browser player to take: a playing one first, else a paused one.
+pick_player() {
+  local want p
+  for want in Playing Paused; do
+    while read -r p; do
+      [[ $p == brave* || $p == chromium* || $p == chrome* ]] || continue
+      [[ $(playerctl -p "$p" status 2>/dev/null) == "$want" ]] && { echo "$p"; return 0; }
+    done < <(playerctl -l 2>/dev/null)
+  done
+  return 1
+}
+
+# The newest watch address in history whose page title is this title.
+from_history() {
+  local title=$1 tmp
+  [[ -f $history_db ]] || return 1
+  tmp=$(mktemp -d) || return 1
+  # the browser keeps the database locked: read a copy
+  cp "$history_db" "$tmp/h" 2>/dev/null && python3 -I - "$tmp/h" "$title" <<'EOF'
+import sqlite3, sys
+db, title = sys.argv[1], sys.argv[2]
+c = sqlite3.connect(db)
+row = c.execute(
+    "select url from urls where url like 'https://www.youtube.com/watch?%' "
+    "and (title = ? or title = ?) order by last_visit_time desc limit 1",
+    (title + " - YouTube", title)).fetchone()
+if row:
+    print(row[0])
+EOF
+  rm -rf "$tmp"
+}
+
+from_search() {
+  yt-dlp --no-warnings --skip-download --print webpage_url "ytsearch1:$1 $2" 2>/dev/null | head -1
+}
+
+# Just the video: no playlist or radio after it.
+clean_url() {
+  local url=$1 id
+  if [[ $url =~ [?\&]v=([A-Za-z0-9_-]{11}) ]]; then
+    id=${BASH_REMATCH[1]}
+    echo "https://www.youtube.com/watch?v=$id"
+  else
+    echo "$url"
+  fi
+}
+
+main() {
+  local url=${1:-} player title artist pos start=0
+  if [[ -z $url ]]; then
+    player=$(pick_player) || { say "Nothing is playing in the browser"; exit 1; }
+    title=$(playerctl -p "$player" metadata xesam:title 2>/dev/null)
+    artist=$(playerctl -p "$player" metadata xesam:artist 2>/dev/null)
+    [[ -n $title ]] || { say "The browser's player has no title"; exit 1; }
+    pos=$(playerctl -p "$player" position 2>/dev/null)
+    [[ $pos =~ ^[0-9]+ ]] && start=${BASH_REMATCH[0]}
+    url=$(from_history "$title")
+    # Brave shows one player for all its tabs and apps, Spotify's web app
+    # included. YouTube leaves the album empty; Spotify fills it. A track that
+    # isn't in YouTube history and has an album isn't YouTube: don't go and
+    # find the song on YouTube instead.
+    if [[ -z $url && -n $(playerctl -p "$player" metadata xesam:album 2>/dev/null) ]]; then
+      say "The browser is playing \"$title\" from another site (Spotify?), not YouTube: pause it and try again"
+      exit 1
+    fi
+    if [[ -z $url ]]; then
+      say "Looking up \"$title\"…"
+      url=$(from_search "$title" "$artist")
+    fi
+    [[ -n $url ]] || { say "Couldn't find \"$title\" on YouTube"; exit 1; }
+    playerctl -p "$player" pause 2>/dev/null
+  fi
+  url=$(clean_url "$url")
+  say "Opening ${title:-$url}…"
+  # This Mac's GPU (Haswell) decodes only H.264: prefer it, up to 1080p, so
+  # mpv decodes on the GPU instead of AV1 or VP9 on the CPU.
+  mkdir -p "$(dirname "$log")"
+  echo "--- $(date '+%F %T') $url at ${start}s" >>"$log"
+  exec mpv --force-window=immediate --start="$start" --x11-name=yt-mpv \
+    --hwdec=auto-safe \
+    --ytdl-format='bestvideo[vcodec^=avc1][height<=1080]+bestaudio/best[vcodec^=avc1]/best' \
+    --msg-level=all=warn --term-status-msg= \
+    "$url" >>"$log" 2>&1
+}
+
+main "$@"

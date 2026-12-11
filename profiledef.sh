@@ -32,6 +32,9 @@ file_permissions=(
   ["/usr/local/bin/sxn-touchbar-bind"]="0:0:755"
   ["/usr/local/bin/sxn-greeter-tty"]="0:0:755"
   ["/usr/local/bin/sxn-recovery-session"]="0:0:755"
+  # Shipped but not enabled: it makes the CPU ignore the board's PROCHOT signal,
+  # the fix for a Mac pinned at 800 MHz by a replacement battery or charger.
+  ["/usr/local/bin/disable-bd-prochot"]="0:0:755"
   ["/etc/skel"]="0:0:755"
   ["/etc/sudoers.d/zz-live-user"]="0:0:440"
   # Calamares post-install logic is now native Python job modules under

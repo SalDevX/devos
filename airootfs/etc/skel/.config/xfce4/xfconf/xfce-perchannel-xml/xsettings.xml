@@ -2,7 +2,7 @@
 
 <channel name="xsettings" version="1.0">
   <property name="Net" type="empty">
-    <property name="ThemeName" type="string" value="WhiteSur-Light"/>
+    <property name="ThemeName" type="string" value="WhiteSur-Light-solid"/>
     <property name="IconThemeName" type="string" value="Gruvbox-Plus-Dark"/>
     <property name="DoubleClickTime" type="int" value="552"/>
     <property name="DoubleClickDistance" type="int" value="3"/>
@@ -21,7 +21,6 @@
     <property name="RGBA" type="string" value="bgr"/>
   </property>
   <property name="Gtk" type="empty">
-    <property name="Modules" type="string" value="appmenu-gtk-module"/>
     <property name="CanChangeAccels" type="bool" value="true"/>
     <property name="ColorPalette" type="empty"/>
     <property name="FontName" type="string" value="Noto Sans 10"/>
@@ -36,6 +35,7 @@
     <property name="DecorationLayout" type="string" value="icon,menu:minimize,maximize,close"/>
     <property name="DialogsUseHeader" type="bool" value="true"/>
     <property name="TitlebarMiddleClick" type="empty"/>
+    <property name="Modules" type="string" value="appmenu-gtk-module"/>
     <property name="ToolbarStyle" type="empty"/>
     <property name="ToolbarIconSize" type="empty"/>
     <property name="ShellShowsMenubar" type="bool" value="true"/>

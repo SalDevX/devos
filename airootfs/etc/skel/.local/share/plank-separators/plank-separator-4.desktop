@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Separator
+Icon=/home/user/.local/share/plank-separators/square_cyberpunk.png
+Exec=/bin/true
+Terminal=false

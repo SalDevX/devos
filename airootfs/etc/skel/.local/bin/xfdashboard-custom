@@ -1,0 +1,4 @@
+#!/bin/sh
+# Start the custom xfdashboard build. Do not use a symlink for this: the
+# window would be named after it instead of "xfdashboard".
+exec "$HOME/.local/opt/xfdashboard/bin/xfdashboard" "$@"

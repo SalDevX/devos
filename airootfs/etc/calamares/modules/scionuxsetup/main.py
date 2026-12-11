@@ -36,6 +36,8 @@ SERVICES = (
     "acpid",
     "bluetooth",
     "tlp",
+    "avahi-daemon",
+    "wsdd",
 )
 
 # mkinitcpio config for the installed system: no archiso/memdisk/pxe hooks.
@@ -108,6 +110,41 @@ def _ensure_sddm_wallpaper_perms(root):
         libcalamares.utils.warning("scionuxsetup: sddm wallpaper perms: " + str(e))
 
 
+def _rehome_skel_paths(root, username):
+    """Point skel's /home/user/ paths at the new user's home.
+
+    Skel is mirrored from a machine and scrubbed to the live user's name, so a few
+    settings hold /home/user/... (Plank items, Xfce shortcuts and autostart
+    entries, foot's theme include, screenshot folders), and those formats have no
+    $HOME. Only files that came from skel are touched, so the user's own files on
+    a kept /home stay as they are. install.sh only ever creates 'user'.
+    """
+    if not username or username == "user":
+        return
+    skel = os.path.join(root, "etc/skel")
+    home = os.path.join(root, "home", username)
+    old, new = b"/home/user/", ("/home/%s/" % username).encode()
+    for dirpath, _dirs, files in os.walk(skel):
+        for name in files:
+            src = os.path.join(dirpath, name)
+            if os.path.islink(src):
+                continue
+            try:
+                with open(src, "rb") as f:
+                    if old not in f.read():
+                        continue
+                dst = os.path.join(home, os.path.relpath(src, skel))
+                if os.path.islink(dst) or not os.path.isfile(dst):
+                    continue
+                with open(dst, "rb") as f:
+                    data = f.read()
+                if old in data:
+                    with open(dst, "wb") as f:
+                        f.write(data.replace(old, new))
+            except OSError as e:
+                libcalamares.utils.warning("scionuxsetup: rehome %s: %s" % (src, e))
+
+
 def _enable(args):
     """systemctl <args> in the target; non-fatal (mirrors the old '|| true')."""
     rc = libcalamares.utils.target_env_call(["systemctl"] + args)
@@ -167,6 +204,7 @@ def run():
         elif libcalamares.utils.target_env_call(
                 ["chown", "-R", "{0}:{0}".format(username), home]) != 0:
             libcalamares.utils.warning("scionuxsetup: chown failed for " + home)
+        _rehome_skel_paths(root, username)
 
     # 2b. SDDM login wallpaper: ensure the per-machine file is wheel-writable +
     # world-readable (desktop session mirrors into it; sddm greeter reads it).

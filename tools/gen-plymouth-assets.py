@@ -27,7 +27,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # scionux/
 THEME = os.path.join(ROOT, "airootfs/usr/share/plymouth/themes/scionux")
 FONT = os.path.join(THEME, "Geist-Light.ttf")
 
-WORDMARK = "Scionux"   # lowercase d (small-caps feel), uppercase OS
+WORDMARK = "Scionux"
 LOGO_PT = 56         # final wordmark size in px (smaller than the old ~83px mark)
 SS = 6               # supersample factor for crisp anti-aliasing
 

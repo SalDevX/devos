@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# plank-refresh — clear "stuck" magnified icons in Plank.
+#
+# Why this exists: Gruvbox-Plus-Dark serves two different artworks across the
+# 24px<->32px size boundary (simplified <=24, detailed >=32). With icon-size=24
+# and zoom 200% (->48), every hover crosses that boundary, and Plank's per-item
+# icon-surface cache sometimes fails to regenerate the small art when an item
+# settles back down — so the icon stays stuck in the detailed style.
+#
+# Plank is a single-instance GApplication with no --replace, so the reliable
+# way to force every icon buffer to regenerate is a quick kill + relaunch.
+
+set -euo pipefail
+
+if pgrep -x plank >/dev/null 2>&1; then
+    pkill -x plank || true
+    # wait (briefly) for the instance to fully exit so the relaunch isn't
+    # absorbed by the dying one
+    for _ in $(seq 1 20); do
+        pgrep -x plank >/dev/null 2>&1 || break
+        sleep 0.1
+    done
+fi
+
+# relaunch detached so it survives this script / the calling shell
+nohup plank >/dev/null 2>&1 &
+disown 2>/dev/null || true

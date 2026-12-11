@@ -1,0 +1,9 @@
+#!/bin/bash
+
+if pgrep -f "/usr/bin/xpytile" > /dev/null 2>&1; then
+    pkill -9 -f "/usr/bin/xpytile"
+    notify-send "xpytile" "Tiling disabled"
+else
+    /usr/bin/xpytile &
+    notify-send "xpytile" "Tiling enabled"
+fi

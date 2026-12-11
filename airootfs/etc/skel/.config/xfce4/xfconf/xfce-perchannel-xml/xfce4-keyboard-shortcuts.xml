@@ -67,13 +67,14 @@
       <property name="HomePage" type="string" value="exo-open --launch WebBrowser"/>
       <property name="XF86Display" type="string" value="xfce4-display-settings --minimal"/>
       <property name="override" type="bool" value="true"/>
-      <property name="LaunchA" type="string" value="/usr/bin/xfdashboard&#xA;"/>
+      <property name="LaunchA" type="string" value="/home/user/.local/bin/xfdashboard-toggle"/>
       <property name="&lt;Primary&gt;&lt;Alt&gt;Right" type="string" value="bash -c &apos;curr=$(wmctrl -d | awk &quot;/\*/ {print \$1}&quot;); total=$(wmctrl -d | wc -l); next=$(( (curr + 1) % total )); notify-send -i ~/.local/share/icons/yoda.png &quot;Space $((next+1)) / $total&quot;; wmctrl -s $next&apos;&#xA;"/>
       <property name="&lt;Primary&gt;&lt;Alt&gt;Left" type="string" value="bash -c &apos;curr=$(wmctrl -d | awk &quot;/\*/ {print \$1}&quot;); total=$(wmctrl -d | wc -l); prev=$(( (curr - 1 + total) % total )); notify-send -i ~/.local/share/icons/yoda.png &quot;Space $((prev+1)) / $total&quot;; wmctrl -s $prev&apos;&#xA;"/>
-      <property name="LaunchB" type="string" value=" rofi -show drun"/>
+      <property name="LaunchB" type="string" value="rofi-toggle.sh"/>
       <property name="&lt;Alt&gt;n" type="string" value="/home/user/.local/bin/nightshift-toggle.sh"/>
       <property name="&lt;Primary&gt;j" type="string" value="/usr/bin/rofimoji --selector-args=&quot;-theme ~/.config/rofi/emoji.rasi&quot;"/>
       <property name="&lt;Hyper&gt;n" type="string" value="bash -c &apos;pgrep redshift &amp;&amp; killall redshift || redshift &amp;&apos;"/>
+      <property name="&lt;Super&gt;&lt;Shift&gt;r" type="string" value="/home/user/.local/bin/plank-refresh"/>
     </property>
   </property>
   <property name="xfwm4" type="empty">

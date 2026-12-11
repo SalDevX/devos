@@ -13,22 +13,27 @@ WALLPAPER=/usr/share/backgrounds/scionux/boliviainteligente-37WxvlfW3to-unsplash
 
 command -v xrandr >/dev/null 2>&1 || exit 0
 
-# Default the INTERNAL panel (eDP*) to 1680x1050@60 (16:10) — but only on the
-# FIRST session on this machine (stamp file), only when the panel actually
-# advertises that mode, and never again afterwards: a resolution the user picks
-# later (xfce4-display writes its own profile) must not be clobbered per login.
-# displays.xml deliberately ships NO Default profile (connector names differ
-# across MacBooks), so this hook is the one portable place for a default mode.
+# Set the INTERNAL panel (eDP*) to a usable DEFAULT mode on first boot — once
+# per machine (stamp file), and never clobbering a resolution the user picks
+# later (xfce4-display writes its own profile).
+#
+# Prefer 1680x1050 (16:10): the native mode on a 2560x1600 / 2880x1800 Retina
+# panel is razor-sharp but microscopic at scale 1 (~227 DPI). 1680x1050 is a
+# real advertised mode the panel GPU-scales onto the Retina glass — very
+# slightly soft, but a comfortable work area (deliberate trade, user decision
+# 2026-06-16, reversing the 06-12 native-only default). `xrandr --mode` exits
+# non-zero on a panel that does NOT advertise 1680x1050, so the `|| --auto`
+# fallback keeps non-Retina MacBooks (1440x900, etc.) on their own native mode
+# — nothing hardcodes a mode that can break. Users who want a different size
+# set it in XFCE display settings (persisted, mirrored to the SDDM greeter);
+# HiDPI UI scaling on Retina is a separate xsettings/DPI concern, not a
+# panel-mode change.
 RES_STAMP="$HOME/.config/scionux/.default-resolution-applied"
 if [ ! -e "$RES_STAMP" ]; then
     INTERNAL=$(xrandr --query | awk '/^eDP[^ ]* connected|^eDP connected/ {print $1; exit}')
-    if [ -n "$INTERNAL" ] && xrandr --query | awk -v out="$INTERNAL" '
-            index($0, out " connected") == 1 {inout = 1; next}
-            /^[^ ]/                          {inout = 0}
-            inout && $1 == "1680x1050"       {found = 1}
-            END {exit !found}'; then
-        xrandr --output "$INTERNAL" --mode 1680x1050 --rate 60 2>/dev/null \
-            || xrandr --output "$INTERNAL" --mode 1680x1050 2>/dev/null
+    if [ -n "$INTERNAL" ]; then
+        xrandr --output "$INTERNAL" --mode 1680x1050 2>/dev/null \
+            || xrandr --output "$INTERNAL" --auto 2>/dev/null
     fi
     mkdir -p "${RES_STAMP%/*}" && : > "$RES_STAMP"
 fi

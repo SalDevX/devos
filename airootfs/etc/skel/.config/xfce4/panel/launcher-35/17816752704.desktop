@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Camera Controls
+Comment=Adjust FaceTime HD webcam brightness/contrast/saturation/hue live
+Exec=/usr/bin/cam-control
+Icon=qasmixer
+Terminal=false
+Categories=AudioVideo;Video;Settings;
+Keywords=camera;webcam;saturation;brightness;facetimehd;
+X-XFCE-Source=file:///usr/share/applications/cam-control.desktop
+Path=
+StartupNotify=false

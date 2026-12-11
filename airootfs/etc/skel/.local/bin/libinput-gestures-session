@@ -1,0 +1,16 @@
+#!/bin/sh
+# A copy surviving logout keeps the single-instance lock but has the old
+# session's X credentials. Replace it with one for the current session.
+uid=$(id -u)
+pat='^([^ ]*/)?python3? /usr/bin/libinput-gestures( |$)'
+for p in $(pgrep -u "$uid" -f "$pat"); do
+    pkill -TERM -P "$p" -f '^([^ ]*/)?libinput-debug-events( |$)'
+    kill -TERM "$p" 2>/dev/null
+done
+i=0
+while pgrep -u "$uid" -f "$pat" >/dev/null && [ "$i" -lt 30 ]; do
+    sleep 0.1
+    i=$((i + 1))
+done
+pkill -KILL -u "$uid" -f "$pat"
+exec /usr/bin/libinput-gestures

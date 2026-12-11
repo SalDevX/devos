@@ -1,5 +1,5 @@
 #!/bin/bash
-xfdashboard -d
+"$HOME/.local/bin/xfdashboard-custom" -d
 #sleep 1
 #xfdashboard -t
 

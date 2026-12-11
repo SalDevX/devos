@@ -1,0 +1,7 @@
+#remove Lock = Caps_Lock
+#keycode 66 = Tab
+#keycode 23 = Caps_Lock
+#keycode 62 = Shift_R
+#add Shift = Shift_R
+#keycode 108 = Tab
+#add Lock = Caps_Lock

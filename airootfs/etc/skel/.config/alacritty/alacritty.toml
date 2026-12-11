@@ -17,7 +17,7 @@ multiplier = 3    # faster scroll per wheel notch
 # Colors live in ~/.config/alacritty/themes/*.toml.
 # Switch theme by changing the filename below: mocha | macchiato | frappe | latte
 [general]
-import = ["~/.config/alacritty/themes/mocha.toml"]
+import = ["~/.config/alacritty/themes/macchiato.toml"]
 
 [font]
 # Only the normal family is set; Alacritty auto-derives bold / italic /

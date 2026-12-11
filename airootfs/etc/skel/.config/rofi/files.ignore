@@ -1,0 +1,13 @@
+# Paths hidden from the F4 file search (gitignore syntax, relative to ~).
+# Hidden dot-files are already skipped by fd.
+node_modules/
+__pycache__/
+venv/
+target/
+build/
+dist/
+*.pyc
+*.o
+Desktop/choco_extracted/
+Desktop/flutter/
+Desktop/Old Firefox Data/

@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# plank-icon-style — make Gruvbox-Plus-Dark use ONE consistent icon artwork at
+# every size, so Plank's magnify zoom never crosses the theme's 24px<->32px
+# art-style boundary (the thing Plank 0.11.89 can't redraw reliably, leaving
+# icons "stuck" in the magnified style).
+#
+# It does this with a user-level override theme in ~/.local/share/icons that
+# shadows the size directories of the system theme. The system theme under
+# /usr is never touched, so package updates can't clobber it, and `off`
+# removes the override completely.
+#
+#   plank-icon-style detailed    # detailed (scalable) art at ALL sizes  [default]
+#   plank-icon-style simplified  # simple (16px) art at ALL sizes
+#   plank-icon-style off         # remove override, back to stock swap behaviour
+#
+# The magnify ZOOM still works in every mode — only the artwork stops changing.
+
+set -euo pipefail
+
+THEME=Gruvbox-Plus-Dark
+SYS=/usr/share/icons/$THEME
+USR=$HOME/.local/share/icons/$THEME
+CTXS=(apps categories devices mimetypes places)
+mode=${1:-detailed}
+
+if [ ! -d "$SYS" ]; then
+    echo "error: system theme $SYS not found" >&2
+    exit 1
+fi
+
+# always start from a clean override
+rm -rf "$USR"
+
+case "$mode" in
+    off)
+        echo "override removed — theme is back to stock (size-dependent art)."
+        exec plank-refresh
+        ;;
+    detailed)
+        # point the SMALL-tier dirs at the detailed (scalable) art
+        SRC=scalable
+        OVERRIDE_DIRS=(16 22 24 16@2x 22@2x 24@2x)
+        ;;
+    simplified)
+        # point the LARGE-tier dirs at the simple (16px) art
+        SRC=16
+        OVERRIDE_DIRS=(32 48 32@2x 48@2x scalable scalable@2x)
+        ;;
+    *)
+        echo "usage: plank-icon-style [detailed|simplified|off]" >&2
+        exit 1
+        ;;
+esac
+
+mkdir -p "$USR"
+# reflect the *current* system index.theme so we never drift from upstream
+ln -sfn "$SYS/index.theme" "$USR/index.theme"
+
+for ctx in "${CTXS[@]}"; do
+    [ -e "$SYS/$ctx/$SRC" ] || continue
+    mkdir -p "$USR/$ctx"
+    for d in "${OVERRIDE_DIRS[@]}"; do
+        ln -sfn "$SYS/$ctx/$SRC" "$USR/$ctx/$d"
+    done
+done
+
+gtk-update-icon-cache -q -f "$USR" 2>/dev/null || true
+echo "applied '$mode' — all dock icon sizes now use one art tier."
+exec plank-refresh

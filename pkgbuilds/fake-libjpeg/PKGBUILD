@@ -1,0 +1,7 @@
+pkgname=fake-libjpeg
+pkgver=1
+pkgrel=1
+pkgdesc='Fake package providing libjpeg'
+arch=('any')
+provides=('libjpeg')
+depends=('libjpeg-turbo')

@@ -1,0 +1,13 @@
+[MacBook Pro 2013 internal keyboard (USB)]
+MatchUdevType=keyboard
+MatchBus=usb
+MatchVendor=0x05AC
+MatchProduct=0x0262
+AttrKeyboardIntegration=internal
+
+[MacBook Pro 2013 trackpad palm]
+MatchUdevType=touchpad
+MatchBus=usb
+MatchVendor=0x05AC
+MatchProduct=0x0262
+AttrPalmSizeThreshold=1200

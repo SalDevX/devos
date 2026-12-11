@@ -1,0 +1,10 @@
+[Unit]
+Description=Restart libinput-gestures after resume
+After=sleep.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/libinput-gestures-setup restart
+
+[Install]
+WantedBy=sleep.target

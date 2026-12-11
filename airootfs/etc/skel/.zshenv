@@ -36,6 +36,9 @@ export EDITOR="nvim"
 export VISUAL="nvim"
 export GPG_TTY="$(tty)"
 
+# ── Reverse engineering (REA) ──
+export GHIDRA_INSTALL_DIR="/opt/ghidra"
+
 # ── Tmux ──
 export TMUX_PLUGIN_MANAGER_PATH="$HOME/.tmux/plugins"
 export TMUX_CONF="$HOME/.tmux/.tmux.conf"

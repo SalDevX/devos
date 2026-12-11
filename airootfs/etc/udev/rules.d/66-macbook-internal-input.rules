@@ -1,0 +1,9 @@
+# MacBook Pro 2013: the built-in keyboard + trackpad (05ac:0262) sit on an internal
+# USB bus, but udev's 65-integration.rules can't tell and marks them "external".
+# libinput then refuses disable-while-typing. Mark them internal.
+# Must sort after 65-integration.rules and before 70-touchpad.rules.
+ACTION=="remove", GOTO="macbook_internal_end"
+SUBSYSTEM!="input", GOTO="macbook_internal_end"
+ATTRS{idVendor}=="05ac", ATTRS{idProduct}=="0262", ENV{ID_INTEGRATION}="internal"
+ATTRS{idVendor}=="05ac", ATTRS{idProduct}=="0262", ENV{ID_INPUT_TOUCHPAD}=="1", ENV{ID_INPUT_TOUCHPAD_INTEGRATION}="internal"
+LABEL="macbook_internal_end"

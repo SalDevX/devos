@@ -79,7 +79,7 @@ EOF
 # the demo password. Enable it yourself after setting a real password.
 # ----------------------------------------------------------------------
 for svc in NetworkManager systemd-resolved systemd-timesyncd \
-           ufw fail2ban cups cronie acpid bluetooth tlp reflector; do
+           ufw fail2ban cups cronie acpid bluetooth tlp reflector avahi-daemon wsdd; do
   systemctl enable "$svc" >/dev/null 2>&1 || true
 done
 

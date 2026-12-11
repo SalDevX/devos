@@ -75,7 +75,7 @@ install -Dm755 /usr/local/bin/sxn-firstboot \
 
 # Service list — mirror of scionuxsetup.SERVICES.
 for svc in NetworkManager systemd-resolved systemd-timesyncd \
-           ufw fail2ban cups cronie acpid bluetooth tlp; do
+           ufw fail2ban cups cronie acpid bluetooth tlp avahi-daemon wsdd; do
     arch-chroot "$ROOT" systemctl enable "$svc" 2>/dev/null || true
 done
 arch-chroot "$ROOT" systemctl --global enable libinput-gestures.service 2>/dev/null || true
@@ -169,6 +169,8 @@ rm -f "$ROOT/var/lib/scionux/firstboot-done"
 if arch-chroot "$ROOT" id -u user >/dev/null 2>&1; then
   install -d -m 0700 "$ROOT/home/user"
   cp -aT "$ROOT/etc/skel" "$ROOT/home/user"
+  # skel's /home/user/ paths are already right here (scionuxsetup rewrites them
+  # for any other username: _rehome_skel_paths).
   arch-chroot "$ROOT" chown -R user:user /home/user
 fi
 

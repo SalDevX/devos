@@ -1,0 +1,113 @@
+# Scionux session: dwm (X11) and dwl (Wayland) with Scionux's own bar, dock,
+# menus, panels, notifications, lock screen and apps, as one folder.
+#
+# Built from the Scionux repository this profile lives in (iso/pkgbuilds/
+# scionux-session -> the repository's root), at its committed state, with the
+# upstream code it builds (dwm, dwl, dwlb, Folio, llama.cpp, whisper.cpp) at the
+# commits its `upstream` file pins. SXN_SESSION_SRC points at another checkout.
+#
+# The session runs from its folder (each launcher finds the folder from its own
+# path), so the package installs the built tree to /usr/lib/scionux and writes
+# the login entries for it, as session/install.sh does for a working folder.
+# llama.cpp and whisper.cpp are built static and for any x86-64 with AVX2, not
+# for the build machine's CPU (`make ai` uses GGML_NATIVE=ON for that).
+#
+# Built by tools/build-aur-repo.sh via `local:pkgbuilds/scionux-session`, or by
+# hand: makepkg -s (with SXN_SESSION_SRC set while the profile is elsewhere).
+
+pkgname=scionux-session
+pkgver=r122.57a126c
+pkgrel=1
+pkgdesc="Scionux's dwm and dwl sessions: bar, dock, menus, panels, lock, notifications and apps"
+arch=('x86_64')
+url="https://github.com/SalDevX/scionux"
+license=('MIT' 'GPL-3.0-or-later')
+depends=('cairo' 'fontconfig' 'gcc-libs' 'glib2' 'glibc' 'libjpeg-turbo' 'librsvg'
+         'libwebp' 'libx11' 'libxext' 'libxft' 'libxinerama' 'libxkbcommon' 'pango'
+         'qt6-base' 'qt6-declarative' 'wayland' 'wlroots0.20' 'scenefx' 'pixman'
+         'fcft' 'libinput' 'openssl' 'xorg-xrandr' 'xorg-xprop' 'xorg-xrdb')
+makedepends=('git' 'cmake' 'ninja' 'pkgconf' 'rsync' 'wayland-protocols' 'tllist'
+             'qt6-tools' 'libxcb' 'xcb-util-wm')
+options=('!debug' '!lto')
+
+_root="${SXN_SESSION_SRC:-$(cd "$startdir/../../.." 2>/dev/null && pwd)}"
+if [[ ! -f $_root/session/sxn-dwm-session ]]; then
+  echo "scionux-session: no Scionux checkout at $_root (set SXN_SESSION_SRC)" >&2
+  return 1 2>/dev/null || exit 1
+fi
+source=()
+sha256sums=()
+while read -r _dir _url _commit; do
+  [[ -z $_dir || $_dir == \#* ]] && continue
+  source+=("$_dir::git+$_url#commit=$_commit")
+  sha256sums+=('SKIP')
+done < "$_root/upstream"
+
+pkgver() {
+  printf 'r%s.%s' "$(git -C "$_root" rev-list --count HEAD)" \
+    "$(git -C "$_root" rev-parse --short HEAD)"
+}
+
+prepare() {
+  rm -rf "$srcdir/scionux"
+  mkdir "$srcdir/scionux"
+  # the committed state: no build output, no local edits
+  git -C "$_root" archive --format=tar HEAD | tar -x -C "$srcdir/scionux"
+  cd "$srcdir/scionux"
+  rm -rf iso  # the ISO profile, when it lives here
+  while read -r dir _url _commit; do
+    [[ -z $dir || $dir == \#* ]] && continue
+    cp -a "$srcdir/$dir" "$dir"
+    [[ -f wm/$dir/scionux.patch ]] && git -C "$dir" apply "$srcdir/scionux/wm/$dir/scionux.patch"
+    if [[ -f wm/$dir/config.h ]]; then
+      rm -f "$dir/config.h"
+      ln -s "../wm/$dir/config.h" "$dir/config.h"
+    fi
+  done < upstream
+}
+
+build() {
+  cd "$srcdir/scionux"
+  make -j"$(nproc)"
+  make dwl
+  cmake -S folio -B folio/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+  cmake --build folio/build
+  local ggml=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF
+              -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON)
+  cmake -S llama.cpp -B llama.cpp/build "${ggml[@]}" -DLLAMA_BUILD_TESTS=OFF \
+    -DLLAMA_BUILD_EXAMPLES=OFF
+  cmake --build llama.cpp/build --target llama-server llama-cli
+  cmake -S whisper.cpp -B whisper.cpp/build "${ggml[@]}" -DWHISPER_BUILD_TESTS=OFF
+  cmake --build whisper.cpp/build --target whisper-cli
+}
+
+package() {
+  local src="$srcdir/scionux" dst="$pkgdir/usr/lib/scionux"
+  local up=(dwm dwl dwlb folio llama.cpp whisper.cpp)
+  # Scionux's own tree with the programs make built in it, without the upstream
+  # sources (their binaries follow) or the build's intermediate files.
+  local ex=(--exclude='*.o' --exclude='*.a' --exclude='*-protocol.c'
+            --exclude='*-client-protocol.h') d
+  for d in "${up[@]}"; do ex+=(--exclude="/$d"); done
+  mkdir -p "$dst"
+  rsync -a "${ex[@]}" "$src/" "$dst/"
+  # the model unit names the working folder; this one is /usr/lib/scionux
+  sed -i 's|%h/dev/scionux-session|/usr/lib/scionux|' "$dst/session/sxn-model.service"
+  install -Dm755 "$src/dwm/dwm" "$dst/dwm/dwm"
+  install -Dm755 "$src/dwl/dwl" "$dst/dwl/dwl"
+  install -Dm755 "$src/dwlb/dwlb" "$dst/dwlb/dwlb"
+  install -Dm755 "$src/folio/build/folio" "$dst/folio/build/folio"
+  install -Dm755 -t "$dst/llama.cpp/build/bin" \
+    "$src/llama.cpp/build/bin/llama-server" "$src/llama.cpp/build/bin/llama-cli"
+  install -Dm755 -t "$dst/whisper.cpp/build/bin" "$src/whisper.cpp/build/bin/whisper-cli"
+  # licences: Scionux's own, and each upstream's
+  install -Dm644 "$src/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  for d in "${up[@]}"; do
+    install -Dm644 "$src/$d/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/$d.LICENSE"
+  done
+  # the login entries, as session/install.sh writes them
+  sed "s|@ROOT@|/usr/lib/scionux|g" "$src/session/dwm.desktop.in" \
+    | install -Dm644 /dev/stdin "$pkgdir/usr/share/xsessions/sxn-dwm.desktop"
+  sed "s|@ROOT@|/usr/lib/scionux|g" "$src/session/dwl.desktop.in" \
+    | install -Dm644 /dev/stdin "$pkgdir/usr/share/wayland-sessions/dwl.desktop"
+}

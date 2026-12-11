@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Play in mpv
+Comment=Open what YouTube is playing in mpv
+Exec=/home/user/.local/bin/yt-mpv
+Icon=mpv
+Terminal=false
+Categories=AudioVideo;Video;
+StartupWMClass=yt-mpv

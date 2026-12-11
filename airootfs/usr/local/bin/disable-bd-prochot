@@ -1,0 +1,8 @@
+#!/bin/sh
+# The MacBook's board asserts BD PROCHOT (often over a replacement battery or
+# charger) and pins the CPU at 800 MHz. Clear bit 0 of MSR 0x1FC so the CPU
+# ignores it; the CPU's own thermal throttling still works. The MSR resets on
+# boot and on resume, so disable-bd-prochot.service runs this on both.
+/usr/bin/modprobe msr || exit 1
+v=$(/usr/bin/rdmsr -d 0x1FC) || exit 1
+exec /usr/bin/wrmsr -a 0x1FC $((v & ~1))

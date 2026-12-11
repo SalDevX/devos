@@ -1,0 +1,21 @@
+#!/bin/sh
+# "xfdashboard -t" loads GTK/Clutter/GL (~1s) just to message the daemon.
+# Send the same command line over D-Bus; start the daemon if it's missing.
+# Keep gdbus: busctl is a bit faster but silently drops toggles.
+name=de.froevel.nomad.xfdashboard
+toggle() {
+    gdbus call --session --timeout 3 --dest "$name" \
+        --object-path /de/froevel/nomad/xfdashboard \
+        --method org.gtk.Application.CommandLine \
+        /org/gtk/Application/CommandLine "[b'xfdashboard', b'-t']" '{}' >/dev/null 2>&1
+}
+toggle && exit 0
+# Only start a daemon if none owns the name; retrying a timed-out call
+# could toggle twice.
+gdbus call --session --dest org.freedesktop.DBus \
+    --object-path /org/freedesktop/DBus \
+    --method org.freedesktop.DBus.NameHasOwner "$name" 2>/dev/null | grep -q false || exit 1
+# -d stays in the foreground, so background it ourselves
+setsid "$HOME/.local/bin/xfdashboard-custom" -d </dev/null >/dev/null 2>&1 &
+gdbus wait --session --timeout 10 "$name" || exit 1
+toggle

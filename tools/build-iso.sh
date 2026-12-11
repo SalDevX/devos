@@ -5,6 +5,8 @@
 #
 # Work dir: /var/tmp/archiso-work  (real disk, not tmpfs — avoids OOM on /tmp)
 # Out dir:  /run/media/craftworkson/space2/archiso-out  (or $1 if given)
+# SXN_LOCAL: the local repo, when it isn't on space2 (e.g. one made by
+#   tools/repackage-installed.sh); [sxn-local] reads it for this build only.
 #
 # Storage: the "space2" external drive is the sole source of truth.
 #   - sxn-local (AUR repo)  → /run/media/craftworkson/space2/sxn-local
@@ -16,7 +18,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROFILE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 WORK_DIR="/var/tmp/archiso-work"
-SXN_LOCAL="/run/media/craftworkson/space2/sxn-local"
+SXN_LOCAL="${SXN_LOCAL:-/run/media/craftworkson/space2/sxn-local}"
 
 [[ $EUID -eq 0 ]] || { echo "Run as root: sudo bash scionux/tools/build-iso.sh"; exit 1; }
 
@@ -93,7 +95,13 @@ echo "    work    : $WORK_DIR"
 echo "    out     : $OUT_DIR"
 echo
 
-mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE_DIR"
+# pacman.conf names the space2 repo; this build reads $SXN_LOCAL instead.
+PACMAN_CONF="$(mktemp -t sxn-pacman.XXXXXX)"
+sed "s|^Server = file://.*/sxn-local\$|Server = file://$SXN_LOCAL|" "$PROFILE_DIR/pacman.conf" > "$PACMAN_CONF"
+trap 'cp "$PACKAGES_BACKUP" "$PACKAGES_FILE"; rm -f "$PACKAGES_BACKUP" "$FILTERED_BUILT" "$PACMAN_CONF"' EXIT
+grep -q "^Server = file://$SXN_LOCAL\$" "$PACMAN_CONF" || { echo "ERROR: no [sxn-local] Server line to point at $SXN_LOCAL" >&2; exit 1; }
+
+mkarchiso -v -C "$PACMAN_CONF" -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE_DIR"
 
 echo
 echo "==> Done."

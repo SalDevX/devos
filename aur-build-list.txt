@@ -93,7 +93,8 @@ menulibre                       # Freedesktop menu editor (.desktop files)
 mbpfan                          # MacBook fan speed control daemon (temperature-based)
 ch34x-dkms-git                  # USB-serial driver for CH34x chips (cheap Arduinos)
 hfsprogs                        # HFS+ filesystem tools (read/write macOS drives)
-cpuid                           # CPU identification and feature flags tool
+# (not cpuid: it conflicts with msr-tools, which ships its own /usr/bin/cpuid
+#  and the rdmsr/wrmsr that disable-bd-prochot uses)
 i7z                             # Intel i7/i5/i3 real-time CPU frequency reporter
 usbmon                          # USB bus traffic monitoring tool
 
@@ -171,3 +172,27 @@ reproc                          # C/C++ process management library
 libuvc                          # USB Video Class library (webcam support)
 
 spell                           # Ispell spell checker
+
+# --- From the build machine (2026-12-11): themes and libraries it runs ------
+blackarch-xfce-theme-git
+fzf-tab
+gruvbox-material-gtk-theme-git
+gtk-engines
+lib32-libdbusmenu-glib
+lib32-libdbusmenu-gtk3
+plank-theme-platus
+plank-theme-polar-fox
+whitesur-cursor-theme-git
+whitesur-icon-theme
+xfce4-theme-switcher
+xfdashboard-theme-minimal
+xts-macos-white-sur-theme
+# Global menu for the Xfce panel's appmenu plugin (the panel aborts without it).
+vala-panel-appmenu-xfce
+vala-panel-appmenu-registrar
+vala-panel-appmenu-locale
+# Provides libjpeg for libuvc, which asks for it by that name.
+local:pkgbuilds/fake-libjpeg
+
+# --- The Scionux session (dwm and dwl), built from this repository ----------
+local:pkgbuilds/scionux-session

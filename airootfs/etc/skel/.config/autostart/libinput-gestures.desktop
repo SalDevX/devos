@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Libinput Gestures
-Comment=Touchpad / Magic-Trackpad multitouch gestures
-Exec=libinput-gestures-setup start
-OnlyShowIn=XFCE;
-StartupNotify=false
+NoDisplay=true
 Terminal=false
-Hidden=false
+Name=Libinput Gestures
+Exec=/home/user/.local/bin/libinput-gestures-session
+Icon=libinput-gestures
+Comment=Background application to intercept and action libinput gestures from touchpad.
+Categories=System;

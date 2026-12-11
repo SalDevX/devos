@@ -1,0 +1,10 @@
+
+# Exports all current env vars 
+# (DISPLAY, XDG_*, DBUS_*) into the 
+# systemd user session so portals and 
+# flatpak apps can reach the X display
+dbus-update-activation-environment --systemd --all
+
+# The portals (xdg-desktop-portal and its GTK backend) are started by D-Bus
+# and systemd when an app first asks; starting them here, with a 2 s sleep
+# between, held up every X login.

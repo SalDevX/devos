@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# plank-add-separator — add a separator item to the Plank dock.
+#
+# Plank has no native separators, so this wraps a thin separator image in a
+# tiny no-op .desktop launcher and pins it as a dock item.
+#
+# Two hard-won gotchas baked in here:
+#   1. Do NOT set NoDisplay=true in the .desktop — Plank treats a hidden app as
+#      an invalid launcher and silently BLANKS the dockitem's Launcher=, which
+#      then renders as a generic gear. To keep separators out of the app menu
+#      we instead place the .desktop OUTSIDE ~/.local/share/applications.
+#   2. An absolute-path Icon= works fine once the launcher is valid.
+#
+#   plank-add-separator [image]     image defaults to square_cyberpunk.png
+#                                   (any file in ~/.local/share/plank-separators)
+#   plank-add-separator --list      list available separator images
+#   plank-add-separator --remove    remove ALL separators added by this script
+#
+set -euo pipefail
+
+IMGDIR="$HOME/.local/share/plank-separators"   # also holds the .desktop files
+LAUNCHERS="$HOME/.config/plank/dock1/launchers"
+KEY="/net/launchpad/plank/docks/dock1/dock-items"
+
+list_images() { echo "available separator images in $IMGDIR:"; ls "$IMGDIR"/*.png "$IMGDIR"/*.svg 2>/dev/null | xargs -n1 basename; }
+
+remove_all() {
+    rm -f "$IMGDIR"/plank-separator-*.desktop
+    rm -f "$LAUNCHERS"/plank-separator-*.dockitem
+    local cur cleaned
+    cur=$(dconf read "$KEY" 2>/dev/null || echo "@as []")
+    cleaned=$(printf '%s' "$cur" | sed -E "s/'plank-separator-[0-9]+\.dockitem'(, )?//g; s/, ]/]/g")
+    dconf write "$KEY" "$cleaned"
+    echo "removed all script-added separators."
+    exec plank-refresh
+}
+
+case "${1:-}" in
+    --list)   list_images; exit 0 ;;
+    --remove) remove_all ;;
+esac
+
+IMG="${1:-square_cyberpunk.png}"
+[ -f "$IMGDIR/$IMG" ] || { echo "no such image: $IMGDIR/$IMG"; echo; list_images; exit 1; }
+
+mkdir -p "$LAUNCHERS"
+n=1
+while [ -e "$IMGDIR/plank-separator-$n.desktop" ]; do n=$((n+1)); done
+id="plank-separator-$n"
+desk="$IMGDIR/$id.desktop"
+
+cat > "$desk" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Separator
+Icon=$IMGDIR/$IMG
+Exec=/bin/true
+Terminal=false
+EOF
+
+cat > "$LAUNCHERS/$id.dockitem" <<EOF
+[PlankDockItemPreferences]
+Launcher=file://$desk
+EOF
+
+cur=$(dconf read "$KEY" 2>/dev/null || echo "")
+if [ -z "$cur" ] || [ "$cur" = "@as []" ] || [ "$cur" = "[]" ]; then
+    new="['$id.dockitem']"
+else
+    new="${cur%]}, '$id.dockitem']"
+fi
+dconf write "$KEY" "$new"
+
+echo "added $id (icon: $IMG). Restarting Plank..."
+exec plank-refresh

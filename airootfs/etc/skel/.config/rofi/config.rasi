@@ -17,7 +17,7 @@ configuration {
 	scroll-method: 0;
 	normalize-match: true;
 	show-icons: true;
-	icon-theme: "Gruvbox-Plus-Dark";
+	icon-theme: "Gruvbox-Plus-Dark-Rofi";   /* PNG cache of Gruvbox-Plus-Dark, built by ~/.local/bin/rofi-icon-cache */
 /*	cache-dir: ;*/
 	steal-focus: false;
 /*	dpi: -1;*/
@@ -94,6 +94,13 @@ configuration {
 	sort: false;
 	threads: 0;
 	click-to-exit: true;
+
+	/*---------- Toggle: close rofi with the same launch key (LaunchB) ----------*/
+	/* rofi grabs the keyboard while open, so the global LaunchB shortcut can't
+	   fire — rofi's own kb-cancel must catch XF86LaunchB. The three defaults
+	   (Escape, Control+g, Control+bracketleft) are preserved. Paired with the
+	   open-side wrapper ~/.local/bin/rofi-toggle.sh bound to LaunchB. */
+	kb-cancel: "Escape,Control+g,Control+bracketleft,XF86LaunchB";
 /*	ignored-prefixes: "";*/
 /*	pid: "/run/user/1000/rofi.pid";*/
 
