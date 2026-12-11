@@ -79,7 +79,7 @@ KEEP=(
 # Removed after copying, by path from the home.
 DROP=(
   # the model unit: `sxn-models start` links the session's own copy
-  .config/systemd/user/sxn-model.service
+  .config/systemd/user/sxn-model.service .config/systemd/user/devos-model.service
   # Scionux: the models folder (an API key and the chosen model), the rain
   # (it moves in on its own), the cities you follow (a location)
   .config/scionux/models .config/scionux/autostart/devos-rain
@@ -147,6 +147,23 @@ bash "$PROFILE/tools/scrub.sh" "$stage" "$USER_NAME" >/dev/null
 grep -rlZ -- "$HOST_NAME" "$stage" 2>/dev/null | while IFS= read -r -d '' f; do
   sed -i "s/\\b${HOST_NAME}\\b/scionux/g" "$f"
 done || true
+# The weather plugin's place (location, altitude, time zone): scrub.sh blanks
+# them, but blank isn't unset. With empty coordinates the plugin thinks it is
+# set up, asks for the weather of nowhere and crashes out of the panel; with
+# none it shows "not configured" until the user picks a place.
+python3 - "$stage/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" <<'PY'
+import pathlib, re, sys
+p = pathlib.Path(sys.argv[1])
+if p.exists():
+    x = p.read_text()
+    def unset(m):
+        b = m.group(0)
+        b = re.sub(r'\n\s*<property name="location" type="empty">.*?\n\s*</property>', "", b, flags=re.S)
+        b = re.sub(r'\n\s*<property name="(msl|offset|timezone)" type="[a-z]+" value="[^"]*"\s*/>', "", b)
+        return b
+    x = re.sub(r'( *)<property name="plugin-\d+" type="string" value="weather">.*?\n\1</property>', unset, x, flags=re.S)
+    p.write_text(x)
+PY
 
 # 4. into skel, path by path (under their new names)
 kept="$(mktemp -d)"

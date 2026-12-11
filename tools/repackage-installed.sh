@@ -22,6 +22,17 @@ DB=/var/lib/pacman/local
 if (( $# )); then pkgs=("$@"); else mapfile -t pkgs < <(pacman -Qqm | grep -v -- '-debug$'); fi
 
 # One field of a local-db file (desc or files), one value per line.
+# Dependencies the installed packages name by a name no repository has any
+# more. The machine runs fine (another package ships the files), but pacman
+# would refuse them in the ISO, so the dependency is written as what provides it.
+#   appmenu-glib-translator: shipped by the official appmenu-gtk-module since
+#   26.x; vala-panel-appmenu 25.04 from the AUR still names the old package.
+renamed() {
+  case $1 in
+    appmenu-glib-translator) echo appmenu-gtk-module ;;
+    *) echo "$1" ;;
+  esac
+}
 field() { awk -v f="%$2%" '$0 == f {on = 1; next} /^%/ {on = 0} on && NF' "$1"; }
 
 made=0; skipped=0
@@ -40,10 +51,11 @@ for name in "${pkgs[@]}"; do
     echo "xdata = pkgtype=pkg"
     echo "pkgver = $ver"
     echo "pkgdesc = $(field "$dir/desc" DESC)"
-    echo "url = $(field "$dir/desc" URL)"
+    url="$(field "$dir/desc" URL)"; [[ -n $url ]] && echo "url = $url"
     echo "builddate = $(field "$dir/desc" BUILDDATE)"
     echo "packager = $(field "$dir/desc" PACKAGER)"
-    echo "size = $(field "$dir/desc" SIZE)"
+    # a package with no files has no %SIZE%; pacman wants 0, not nothing
+    size="$(field "$dir/desc" SIZE)"; echo "size = ${size:-0}"
     echo "arch = $arch"
     while read -r v; do echo "license = $v"; done < <(field "$dir/desc" LICENSE)
     while read -r v; do echo "group = $v"; done < <(field "$dir/desc" GROUPS)
@@ -51,7 +63,7 @@ for name in "${pkgs[@]}"; do
     while read -r v; do echo "conflict = $v"; done < <(field "$dir/desc" CONFLICTS)
     while read -r v; do echo "provides = $v"; done < <(field "$dir/desc" PROVIDES)
     while read -r v; do echo "backup = ${v%%	*}"; done < <(field "$dir/files" BACKUP)
-    while read -r v; do echo "depend = $v"; done < <(field "$dir/desc" DEPENDS)
+    while read -r v; do echo "depend = $(renamed "$v")"; done < <(field "$dir/desc" DEPENDS)
     while read -r v; do echo "optdepend = $v"; done < <(field "$dir/desc" OPTDEPENDS)
   } > "$stage/.PKGINFO"
   [[ -f $dir/install ]] && cp "$dir/install" "$stage/.INSTALL"

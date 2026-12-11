@@ -145,13 +145,6 @@
         <property name="days" type="int" value="5"/>
         <property name="layout" type="int" value="0"/>
       </property>
-      <property name="location" type="empty">
-        <property name="latitude" type="string" value=""/>
-        <property name="longitude" type="string" value=""/>
-        <property name="name" type="string" value=""/>
-      </property>
-      <property name="msl" type="int" value="355"/>
-      <property name="offset" type="string" value=""/>
       <property name="power-saving" type="bool" value="true"/>
       <property name="round" type="bool" value="true"/>
       <property name="scrollbox" type="empty">
@@ -163,7 +156,6 @@
       </property>
       <property name="single-row" type="bool" value="true"/>
       <property name="theme-dir" type="string" value="/usr/share/xfce4/weather/icons/simplistic"/>
-      <property name="timezone" type="string" value=""/>
       <property name="tooltip-style" type="int" value="0"/>
       <property name="units" type="empty">
         <property name="altitude" type="int" value="0"/>
