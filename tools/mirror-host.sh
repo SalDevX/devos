@@ -164,6 +164,20 @@ if p.exists():
     x = re.sub(r'( *)<property name="plugin-\d+" type="string" value="weather">.*?\n\1</property>', unset, x, flags=re.S)
     p.write_text(x)
 PY
+# Keyboard shortcuts that run a ~/.local/bin script the ISO doesn't carry (one
+# not in ALLOW, or gone from this machine too) would only raise "Failed to
+# launch shortcut", and take the key from the app in front: they go.
+python3 - "$stage" <<'PY'
+import pathlib, re, sys
+root = pathlib.Path(sys.argv[1])
+p = root / ".config/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml"
+if p.exists():
+    def keep_if_shipped(m):
+        return m.group(0) if (root / m.group(1)).exists() else ""
+    x = re.sub(r'\n\s*<property name="[^"]*" type="string" value="/home/[^/"]+/(\.local/bin/[^ "]+)[^"]*"\s*/>',
+               keep_if_shipped, p.read_text())
+    p.write_text(x)
+PY
 
 # 4. into skel, path by path (under their new names)
 kept="$(mktemp -d)"
