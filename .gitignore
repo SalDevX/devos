@@ -9,13 +9,13 @@ work/
 *.pkg.tar.zst
 
 # Local AUR repo
-devos-local/
+sxn-local/
 
 # build-aur-repo.sh outputs
 .src/
 build-success.log
 build-failed.log
-devos-aur-built.txt
+sxn-aur-built.txt
 
 # graphify output belongs only at repo root — never run graphify from here
 graphify-out/

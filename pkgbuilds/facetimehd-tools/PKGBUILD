@@ -1,7 +1,7 @@
-# DevOS in-tree package: FaceTime HD webcam helper suite (MacBook).
+# Scionux in-tree package: FaceTime HD webcam helper suite (MacBook).
 #
 # Bundles everything the reverse-engineered facetimehd camera needs to be usable
-# out of the box on a DevOS MacBook install:
+# out of the box on a Scionux MacBook install:
 #   - cam-control : a compiled gtkmm-3.0 live V4L2 control panel (the only piece
 #                   that needs building; the rest are shell scripts)
 #   - cam-on/off  : load/unload the driver on demand
@@ -17,7 +17,7 @@
 # across suspend/resume can wedge the hardware), so nothing here installs a
 # modules-load.d entry — the camera is loaded on demand via cam-on / the panel dot.
 #
-# Built by devos/tools/build-aur-repo.sh via the `local:pkgbuilds/facetimehd-tools`
+# Built by scionux/tools/build-aur-repo.sh via the `local:pkgbuilds/facetimehd-tools`
 # entry in aur-build-list.txt. Runtime deps (facetimehd-dkms/-firmware + guvcview +
 # gstreamer + v4l-utils + polkit) are pulled by pacstrap from depends() below.
 pkgname=facetimehd-tools
@@ -31,7 +31,7 @@ license=('GPL2')
 # are NOT listed in depends: they are AUR-built (their own aur-build-list.txt
 # entries) and force-installed into the ISO alongside this package, and
 # build-aur-repo.sh cannot install one local package as a build-time dep of
-# another (it repo-adds only after the whole build loop, and [devos-local] is not
+# another (it repo-adds only after the whole build loop, and [sxn-local] is not
 # in the build host's pacman.conf) — listing them aborts the build with
 # "target not found". Declared as optdepends for documentation; the ISO ships all
 # three regardless. The official-repo runtime deps below DO resolve, so pacstrap

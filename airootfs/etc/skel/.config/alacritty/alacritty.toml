@@ -1,6 +1,6 @@
 # ~/.config/alacritty/alacritty.toml
 # Focused readability theme — tuned for learning logs and shell comprehension
-# for DevOS
+# for Scionux
 
 [window]
 opacity = 8.0

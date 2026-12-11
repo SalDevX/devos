@@ -1,0 +1,12 @@
+[Unit]
+Description=Scionux first-boot setup (enables Apple/Intel services on the real machine)
+ConditionPathExists=!/var/lib/scionux/firstboot-done
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/sxn-firstboot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

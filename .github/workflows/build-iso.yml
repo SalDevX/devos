@@ -1,4 +1,4 @@
-# Builds the DevOS ISO from this archiso profile and uploads it as an artifact.
+# Builds the Scionux ISO from this archiso profile and uploads it as an artifact.
 # Note: this builds the REPO-ONLY image (packages.x86_64). AUR packages
 # (aur-build-list.txt) require a local repo built with tools/build-aur-repo.sh
 # and are NOT included here by default.
@@ -23,12 +23,12 @@ jobs:
         run: pacman -Sy --noconfirm --needed archiso git
 
       - name: Build ISO
-        run: mkarchiso -v -w /tmp/devos-work -o ./out .
+        run: mkarchiso -v -w /tmp/sxn-work -o ./out .
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
-          name: devos-iso
+          name: scionux-iso
           path: out/*.iso
           if-no-files-found: error
           retention-days: 14

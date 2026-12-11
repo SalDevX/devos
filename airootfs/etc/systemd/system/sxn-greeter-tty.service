@@ -1,0 +1,8 @@
+[Unit]
+Description=Switch from the SDDM greeter to a TTY login prompt
+# Repeated clicks must not push the path unit into a failed state.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/sxn-greeter-tty

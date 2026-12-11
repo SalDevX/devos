@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Runs inside the airootfs chroot during `mkarchiso`. Configures the DevOS image.
+# Runs inside the airootfs chroot during `mkarchiso`. Configures the Scionux image.
 #
 # IMPORTANT: this executes on the BUILD host (often CI), NOT the end-user machine.
 # Hardware-specific service enabling is therefore deferred to first boot on the real
-# target via devos-firstboot.service (/usr/local/bin/devos-firstboot).
+# target via sxn-firstboot.service (/usr/local/bin/sxn-firstboot).
 set -eu
 
 # ----------------------------------------------------------------------
@@ -40,7 +40,7 @@ chown -R root:root /etc/skel
 # gives "Permission denied"), and .xinitrc//etc/xprofile gate display.sh/
 # panel-dynamic.sh behind [ -x ] so they silently never run without this.
 chmod 0755 /etc/skel/.local/bin/* \
-           /etc/skel/.config/devos/*.sh \
+           /etc/skel/.config/scionux/*.sh \
            /etc/skel/.config/xfce4/xfdashboard-startup.sh
 find /etc/skel/.tmux -type f \( -name '*.sh' -o -name '*.tmux' -o -name '*.exp' \) \
      -exec chmod 0755 {} + 2>/dev/null || true
@@ -63,7 +63,7 @@ visudo -cf /etc/sudoers.d/wheel >/dev/null   # syntax-check; aborts build if inv
 # ----------------------------------------------------------------------
 # Autologin user on tty1 -> ~/.zprofile shows the MOTD once, then runs startx.
 # The live ISO has NO display manager: SDDM is shipped in the squashfs but is
-# enabled ONLY on the installed target by the Calamares installer (devossetup /
+# enabled ONLY on the installed target by the Calamares installer (scionuxsetup /
 # install.sh), never on the live boot. Remove this drop-in for a normal login.
 # ----------------------------------------------------------------------
 mkdir -p /etc/systemd/system/getty@tty1.service.d
@@ -86,92 +86,92 @@ done
 # Broadcom Mac Wi-Fi firmware stager — lands the (non-redistributable) BCM4364/4377
 # firmware from a baked airootfs slot or a FAT USB/EFI BEFORE the driver loads, so
 # Wi-Fi works in the live "try it" session. No-op when firmware is already present.
-systemctl enable devos-wifi-firmware.service >/dev/null 2>&1 || true
+systemctl enable sxn-wifi-firmware.service >/dev/null 2>&1 || true
 
 # Broadcom Wi-Fi driver auto-select — runs before NetworkManager on the live ISO
 # and the installed system so wl (BCM4360) and brcmfmac (BCM4364 / BCM4377) never
 # fight for the card. Hardware-agnostic: the helper no-ops on non-Broadcom machines.
-systemctl enable devos-wifi-driver.service >/dev/null 2>&1 || true
+systemctl enable sxn-wifi-driver.service >/dev/null 2>&1 || true
 
 # Touchpad / Magic-Trackpad gestures for every user (survives reboots).
 systemctl --global enable libinput-gestures.service >/dev/null 2>&1 || true
 
 # Hardware-specific services (mbpfan, thermald, disable-apple-*, disable-wakeup)
 # are enabled at FIRST BOOT on the real target, not here.
-systemctl enable devos-firstboot.service >/dev/null 2>&1 || true
+systemctl enable sxn-firstboot.service >/dev/null 2>&1 || true
 
-# Xfce's experimental Wayland session (xfce4-session ships it) breaks DevOS,
+# Xfce's experimental Wayland session (xfce4-session ships it) breaks Scionux,
 # which is X11-only: SDDM would offer it in the session menu. pacstrap installed
-# xfce4-session before the airootfs overlay brought zz-devos-no-wayland-session.hook,
+# xfce4-session before the airootfs overlay brought zz-sxn-no-wayland-session.hook,
 # so remove it here once; the hook re-removes it after later upgrades.
 rm -f /usr/share/wayland-sessions/xfce-wayland.desktop
 
 # NOTE: SDDM (the macOS greeter) is intentionally NOT enabled on the live ISO.
 # The live boot stays agetty->startx->XFCE (which auto-launches Calamares). The
-# Calamares installer (devossetup / install.sh) enables sddm, sets
+# Calamares installer (scionuxsetup / install.sh) enables sddm, sets
 # graphical.target, and points the greeter at the Qt6 binary on the INSTALLED
 # system only — so the live ISO never shows the greeter and never autologins via
 # a display manager.
 
 # ----------------------------------------------------------------------
 # Live ISO: sudoers rule so the live user can launch Calamares without a
-# password prompt. devos-calamares wrapper (in airootfs) calls sudo -E so
+# password prompt. sxn-calamares wrapper (in airootfs) calls sudo -E so
 # the X display environment is preserved. SETENV is required for sudo -E.
-# The devoscleanup Calamares module removes this from the installed target.
+# The scionuxcleanup Calamares module removes this from the installed target.
 # ----------------------------------------------------------------------
 # /etc/sudoers.d/zz-live-user is placed directly by the archiso profile (profiledef.sh
 # sets mode 440). Named zz-* so it sorts AFTER sudoers.d/wheel alphabetically,
 # ensuring NOPASSWD: ALL wins over the wheel password requirement for the live user.
 
-# Make devos-calamares wrapper executable (archiso does not auto-chmod binaries).
-chmod 0755 /usr/local/bin/devos-calamares
+# Make sxn-calamares wrapper executable (archiso does not auto-chmod binaries).
+chmod 0755 /usr/local/bin/sxn-calamares
 
 # ----------------------------------------------------------------------
 # SDDM login wallpaper (per-machine, mutable). The greeter runs as the
 # unprivileged `sddm` user and can't read /home, so it reads its background from
-# /var/lib/devos/sddm-wallpaper.jpg. Make that dir wheel-writable (setgid) +
-# world-readable so the XFCE session helper (devos-sddm-wallpaper-sync) can
+# /var/lib/scionux/sddm-wallpaper.jpg. Make that dir wheel-writable (setgid) +
+# world-readable so the XFCE session helper (sxn-sddm-wallpaper-sync) can
 # mirror the user's chosen wallpaper into it with NO root/polkit, while sddm can
-# still read it. Ships defaulted to the greeter's bundled image; devossetup /
+# still read it. Ships defaulted to the greeter's bundled image; scionuxsetup /
 # install.sh re-assert these perms on the installed target.
 # ----------------------------------------------------------------------
-install -d -m 2775 /var/lib/devos
-chgrp wheel /var/lib/devos
-chmod 2775 /var/lib/devos
-if [ -f /var/lib/devos/sddm-wallpaper.jpg ]; then
-  chgrp wheel /var/lib/devos/sddm-wallpaper.jpg
-  chmod 0664 /var/lib/devos/sddm-wallpaper.jpg
+install -d -m 2775 /var/lib/scionux
+chgrp wheel /var/lib/scionux
+chmod 2775 /var/lib/scionux
+if [ -f /var/lib/scionux/sddm-wallpaper.jpg ]; then
+  chgrp wheel /var/lib/scionux/sddm-wallpaper.jpg
+  chmod 0664 /var/lib/scionux/sddm-wallpaper.jpg
 fi
-# Per-user login avatars: devos-sddm-avatar-sync publishes ~/.face here as
+# Per-user login avatars: sxn-sddm-avatar-sync publishes ~/.face here as
 # <user>.face.icon and SDDM's FacesDir points at it. Same wheel-writable
 # (setgid) + world-readable scheme as the wallpaper dir above.
-install -d -m 2775 /var/lib/devos/faces
-chgrp wheel /var/lib/devos/faces
-chmod 2775 /var/lib/devos/faces
-chmod 0755 /usr/local/bin/devos-sddm-wallpaper-sync
-chmod 0755 /usr/local/bin/devos-sddm-avatar-sync
+install -d -m 2775 /var/lib/scionux/faces
+chgrp wheel /var/lib/scionux/faces
+chmod 2775 /var/lib/scionux/faces
+chmod 0755 /usr/local/bin/sxn-sddm-wallpaper-sync
+chmod 0755 /usr/local/bin/sxn-sddm-avatar-sync
 
 # ----------------------------------------------------------------------
-# Live ISO: Install DevOS desktop shortcut for the live user only.
+# Live ISO: Install Scionux desktop shortcut for the live user only.
 # Goes directly into /home/user — NOT into /etc/skel — so the installed
-# system never inherits it. Uses devos-calamares (sudo -E) instead of bare
+# system never inherits it. Uses sxn-calamares (sudo -E) instead of bare
 # pkexec, which has no polkit action defined for Calamares.
-# The devoscleanup Calamares module removes this from the target if it ends up there.
+# The scionuxcleanup Calamares module removes this from the target if it ends up there.
 # ----------------------------------------------------------------------
 mkdir -p /home/user/Desktop
-cat > /home/user/Desktop/install-devos.desktop << 'EOF'
+cat > /home/user/Desktop/install-scionux.desktop << 'EOF'
 [Desktop Entry]
 Version=1.0
 Type=Application
-Name=Install DevOS
-Comment=Install DevOS to your disk
-Exec=devos-calamares
+Name=Install Scionux
+Comment=Install Scionux to your disk
+Exec=sxn-calamares
 Icon=calamares
 Terminal=false
 Categories=System;
 EOF
-chmod +x /home/user/Desktop/install-devos.desktop
-# metadata::trusted is set at first XFCE login via /etc/xdg/autostart/devos-trust-launcher.desktop
+chmod +x /home/user/Desktop/install-scionux.desktop
+# metadata::trusted is set at first XFCE login via /etc/xdg/autostart/sxn-trust-launcher.desktop
 # (gio set requires GVfs daemon which is not present in the build chroot).
 chown -R user:user /home/user/Desktop
 
@@ -179,7 +179,7 @@ chown -R user:user /home/user/Desktop
 # Rebuild fontconfig cache so Geist (and any other bundled fonts) are
 # visible to Plymouth's Image.Text() calls during early boot.
 # ----------------------------------------------------------------------
-fc-cache -f /usr/share/fonts/geist /usr/share/fonts/menlo /usr/share/plymouth/themes/devos || true
+fc-cache -f /usr/share/fonts/geist /usr/share/fonts/menlo /usr/share/plymouth/themes/scionux || true
 
 # ----------------------------------------------------------------------
 # Set Plymouth default theme before rebuilding initramfs.
@@ -188,7 +188,7 @@ fc-cache -f /usr/share/fonts/geist /usr/share/fonts/menlo /usr/share/plymouth/th
 # so fc-match "Geist Light 48" resolves correctly. Do NOT add || true —
 # if this fails, the wrong theme or no font gets embedded and the splash
 # renders as a black screen (Sprite(null) is a silent no-op in Ply).
-plymouth-set-default-theme devos
+plymouth-set-default-theme scionux
 
 # Rebuild initramfs. Must run AFTER plymouth-set-default-theme and fc-cache.
 # Do NOT add || true — a silent failure here causes the ISO to ship the

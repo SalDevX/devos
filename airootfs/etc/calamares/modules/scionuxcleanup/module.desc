@@ -1,0 +1,5 @@
+---
+type:       "job"
+name:       "scionuxcleanup"
+interface:  "python"
+script:     "main.py"

@@ -1,8 +1,0 @@
-[Unit]
-Description=Watch for "exit to shell" requests from the SDDM greeter
-
-[Path]
-PathChanged=/run/devos-greeter/tty-request
-
-[Install]
-WantedBy=multi-user.target

@@ -1,17 +1,17 @@
 # =============================================================================
-# DevOS AUR build list — built by devos/tools/build-aur-repo.sh
+# Scionux AUR build list — built by scionux/tools/build-aur-repo.sh
 # All packages here are AUR-only (not in official repos).
 # Build order matters: deps must appear before dependents.
 #
 # A line of the form 'local:<path>' builds a PKGBUILD shipped in this repo
 # (path relative to the repo root) instead of cloning from the AUR. Used for the
-# forked Calamares package that compiles DevOS's in-tree devosnetwork module.
+# forked Calamares package that compiles Scionux's in-tree scionuxnetwork module.
 # =============================================================================
 
 # --- Dropped from official repos (libs needed by xfdashboard + libchamplain) -
 # Build in order: cogl → clutter → clutter-gtk. Arch removed all three in 2024
 # so xfdashboard + libchamplain can no longer resolve them at install time
-# without devos-local. cogl provides libcogl.so=20-64 which clutter links against.
+# without sxn-local. cogl provides libcogl.so=20-64 which clutter links against.
 cogl                            # GPU acceleration lib — clutter runtime dep
 clutter                         # 1.x toolkit for OpenGL UI (xfdashboard runtime dep)
 clutter-gtk                     # GTK embedding for clutter (libchamplain runtime dep)
@@ -22,10 +22,10 @@ clutter-gtk                     # GTK embedding for clutter (libchamplain runtim
 # NOT webkit2gtk. The old `webkit2gtk` (GTK 4.0 / libsoup2 API) was removed
 # 2026-06-03: Arch dropped it from the repos, its libsoup2 dep is now
 # unresolvable, and nothing in the ISO consumes it (komorebi — the only
-# webkit2gtk user — lives on the source host, not in DevOS). build-iso.sh
+# webkit2gtk user — lives on the source host, not in Scionux). build-iso.sh
 # auto-appends every built AUR pkg to packages.x86_64, so an orphan build here
 # is force-installed into the ISO and breaks the whole mkarchiso run.
-local:pkgbuilds/calamares       # GUI installer — DevOS fork of AUR calamares; adds the in-tree devosnetwork view module (see devos/pkgbuilds/calamares/PKGBUILD)
+local:pkgbuilds/calamares       # GUI installer — Scionux fork of AUR calamares; adds the in-tree scionuxnetwork view module (see scionux/pkgbuilds/calamares/PKGBUILD)
 
 # --- Browser -----------------------------------------------------------------
 brave-bin                       # Brave browser — prebuilt binary release
@@ -54,7 +54,7 @@ zsh-theme-powerlevel10k         # Powerlevel10k — fast, feature-rich zsh promp
 # does not exist"). So we build the pkgbase via a local: fork that disables the
 # mate/budgie/vala variants (they'd need mate-panel/budgie-desktop/vala-panel(AUR)).
 # One build emits: vala-panel-appmenu (meta) + -locale + -registrar +
-# appmenu-glib-translator + -xfce. See devos/pkgbuilds/vala-panel-appmenu/PKGBUILD.
+# appmenu-glib-translator + -xfce. See scionux/pkgbuilds/vala-panel-appmenu/PKGBUILD.
 #   - vala-panel-appmenu-registrar = com.canonical.AppMenu.Registrar DBus hub
 #     (GTK + Qt5/Qt6 apps register menus here; Qt has built-in QDBusMenuBar — no
 #     appmenu-qt5/qt6 exists, Qt absorbed it)
@@ -79,7 +79,7 @@ whitesur-gtk-theme              # macOS Big Sur / WhiteSur GTK theme
 mcos-mjv-xfce-edition           # macOS-style XFCE layout and config theme
 moka-icon-theme-git             # Moka icon theme (clean, rounded)
 prot16-xfce4-terminal           # Prot16 terminal colour scheme collection
-xfce4-artwork                   # DevOS custom XFCE wallpapers and artwork
+xfce4-artwork                   # Scionux custom XFCE wallpapers and artwork
 xfwm4-themes                    # Extra window decoration themes for xfwm4
 
 # --- Fonts (AUR) -------------------------------------------------------------
@@ -106,13 +106,13 @@ usbmon                          # USB bus traffic monitoring tool
 # -row renderer) is intentionally NOT here — it lives in a t2 community repo, not the
 # AUR; the basic Touch Bar (Esc/Fn/media) works via apple-ib-tb without it. Vendor it
 # as local:pkgbuilds/tiny-dfr later if you want the macOS-style rendering.
-local:pkgbuilds/macbook12-spi-driver-dkms   # applespi: SPI keyboard + trackpad (2015-2017 MBP). DevOS fork — upstream fails on kernel >=6.12 (asm/unaligned.h + no_llseek); also trimmed to applespi only (apple-ib-* dupes apple-ib-drv).
-# Touch Bar / ALS — DevOS fork of F13-Kr1pt0n/macbook-pro-touchbar-driver. The old AUR
+local:pkgbuilds/macbook12-spi-driver-dkms   # applespi: SPI keyboard + trackpad (2015-2017 MBP). Scionux fork — upstream fails on kernel >=6.12 (asm/unaligned.h + no_llseek); also trimmed to applespi only (apple-ib-* dupes apple-ib-drv).
+# Touch Bar / ALS — Scionux fork of F13-Kr1pt0n/macbook-pro-touchbar-driver. The old AUR
 # apple-ib-drv-dkms-git PANICS kernel >=6.18 (__hid_bpf_ops_destroy_device → kills PID1);
-# this fork is keyed to the T1 iBridge (05ac:8600) and carries 2 DevOS patches (tb_touch
+# this fork is keyed to the T1 iBridge (05ac:8600) and carries 2 Scionux patches (tb_touch
 # hoist + skip the deadlocking USB config-switch). VERIFIED fully working on MacBookPro14,3,
-# kernel 6.18.34 (bar shows the function row + taps). The system side (devos-touchbar-init.
-# service + devos-touchbar-bind) forces both iBridge HID interfaces onto apple-ibridge so
+# kernel 6.18.34 (bar shows the function row + taps). The system side (sxn-touchbar-init.
+# service + sxn-touchbar-bind) forces both iBridge HID interfaces onto apple-ibridge so
 # hid-sensor-hub can't steal the 2nd one (which keeps the display dark).
 local:pkgbuilds/apple-ib-drv-f13-dkms
 
@@ -126,7 +126,7 @@ local:pkgbuilds/apple-ib-drv-f13-dkms
 # (no blacklist needed); it only binds CS8409 hardware so it no-ops elsewhere.
 # ⚠ Compiles at ISO-build via DKMS against linux-lts-headers — if it fails on a
 # kernel bump, fork it under pkgbuilds/ (same as macbook12-spi-driver).
-local:pkgbuilds/snd-hda-macbookpro-dkms-git   # CS8409 speaker amp init (2016/2017 MBP) — davidjo driver. DevOS fork: upstream dkms.conf BUILT_MODULE_LOCATION is wrong for kernel >=6.17 (cs8409 moved to codecs/cirrus/) → module builds but DKMS can't install it → speakers stay silent. Fork repoints the path. VERIFIED on MacBookPro14,3.
+local:pkgbuilds/snd-hda-macbookpro-dkms-git   # CS8409 speaker amp init (2016/2017 MBP) — davidjo driver. Scionux fork: upstream dkms.conf BUILT_MODULE_LOCATION is wrong for kernel >=6.17 (cs8409 moved to codecs/cirrus/) → module builds but DKMS can't install it → speakers stay silent. Fork repoints the path. VERIFIED on MacBookPro14,3.
 
 # --- MacBook FaceTime HD webcam ----------------------------------------------
 # The built-in camera is a PCIe device (Broadcom 14e4:1570) with NO in-kernel

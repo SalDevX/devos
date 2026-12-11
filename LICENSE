@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 DevOS contributors
+Copyright (c) 2026 Scionux contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -21,8 +21,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ---
-This MIT grant covers ONLY the DevOS profile's own scripts and configuration
+This MIT grant covers ONLY the Scionux profile's own scripts and configuration
 (profiledef.sh, tools/, installer/, airootfs overlays, and the dotfiles shipped
 in airootfs/etc/skel). Software installed into the image via packages.x86_64 and
 aur-build-list.txt retains its own upstream license — the base system and much of
-the toolchain are GPL-3.0 (and other OSI licenses). DevOS only assembles them.
+the toolchain are GPL-3.0 (and other OSI licenses). Scionux only assembles them.

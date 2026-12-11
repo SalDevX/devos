@@ -4,8 +4,8 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="color-scheme" content="dark light"/>
-<meta name="description" content="DevOS — Arch Linux for developers. XFCE desktop, LTS kernel, Calamares GUI installer, Apple MacBook ready."/>
-<title>DevOS — Arch Linux for Developers</title>
+<meta name="description" content="Scionux — Arch Linux for developers. XFCE desktop, LTS kernel, Calamares GUI installer, Apple MacBook ready."/>
+<title>Scionux — Arch Linux for Developers</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
 <link rel="shortcut icon" href="favicon.svg"/>
 <style>
@@ -34,7 +34,7 @@
   --text:        #e8e8e8;
   --muted:       #888;
   --dim:         #3a3a3a;
-  --text-inverse: #ffffff;       /* "OS" in DevOS logo; on coloured/dark bg */
+  --text-inverse: #ffffff;       /* "OS" in Scionux logo; on coloured/dark bg */
 
   /* Structural composites — converted from former hardcoded values */
   --nav-bg:              rgba(8,8,15,0.65);
@@ -620,7 +620,7 @@ footer {
   filter: drop-shadow(0 0 32px rgba(23,147,209,0.5));
 }
 
-/* ── PROSE SECTION (Is DevOS for you?) ── */
+/* ── PROSE SECTION (Is Scionux for you?) ── */
 .prose-section {
   padding: 0 24px 96px;
 }
@@ -681,7 +681,7 @@ footer {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
 }
-.compare-card.compare-devos {
+.compare-card.compare-scionux {
   border-color: var(--blue-border);
   box-shadow: 0 0 48px rgba(23,147,209,0.1);
 }
@@ -700,7 +700,7 @@ footer {
   background: var(--tag-neutral-bg);
   border: 1px solid var(--border);
 }
-.compare-tag.tag-devos {
+.compare-tag.tag-scionux {
   color: var(--blue);
   background: var(--blue-dim);
   border: 1px solid var(--blue-border);
@@ -713,7 +713,7 @@ footer {
   margin-bottom: 20px;
 }
 .compare-size-num.n-macos { color: var(--macos-num-color) }
-.compare-size-num.n-devos {
+.compare-size-num.n-scionux {
   color: var(--blue);
   text-shadow: 0 0 40px rgba(23,147,209,0.6);
 }
@@ -858,7 +858,7 @@ footer {
   /* Reduce glow intensity — keep presence, lose bloom on light backgrounds */
   .stat-n { text-shadow: 0 0 16px rgba(23,147,209,0.22) }
   .hero-headline .hl-accent { filter: drop-shadow(0 0 20px rgba(23,147,209,0.28)) }
-  .compare-size-num.n-devos { text-shadow: 0 0 24px rgba(23,147,209,0.28) }
+  .compare-size-num.n-scionux { text-shadow: 0 0 24px rgba(23,147,209,0.28) }
 }
 </style>
 </head>
@@ -880,7 +880,7 @@ footer {
     <div class="nav-links">
       <a class="nav-link" href="#features">Features</a>
       <a class="nav-link" href="#preview">Installer</a>
-      <a class="nav-link" href="https://github.com/SalDevX/devos" target="_blank">GitHub</a>
+      <a class="nav-link" href="https://github.com/SalDevX/scionux" target="_blank">GitHub</a>
       <a class="nav-btn"  href="#preview">Live Preview</a>
     </div>
   </nav>
@@ -894,7 +894,7 @@ footer {
 
     <h1 class="hero-headline">
       Apple abandoned your Intel MacBook.<br/>
-      <span class="hl-accent">DevOS</span> didn't.
+      <span class="hl-accent">Scionux</span> didn't.
     </h1>
 
     <p class="hero-sub">
@@ -912,7 +912,7 @@ footer {
 
     <div class="hero-visual reveal">
       <div class="anim-frame">
-        <img src="installer-animation.svg" alt="DevOS installer animated walkthrough"/>
+        <img src="installer-animation.svg" alt="Scionux installer animated walkthrough"/>
         <div class="anim-bar">
           <span class="anim-bar-label">calamares · systemd-boot · ext4 · linux-lts · xfce4</span>
           <a href="installer-preview.html">Open full preview →</a>
@@ -921,13 +921,13 @@ footer {
     </div>
   </section>
 
-  <!-- ── IS DEVOS FOR YOU? ── -->
+  <!-- ── IS SCIONUX FOR YOU? ── -->
   <section class="prose-section">
     <div class="prose-inner reveal">
       <div class="prose-block">
-        <p class="prose-eyebrow">Is DevOS for you?</p>
+        <p class="prose-eyebrow">Is Scionux for you?</p>
         <p>If you've never used Linux before — don't start here. Go install Manjaro or Linux Mint first. Break things. Fix things. Learn why things work the way they do. That pain is not wasted — it's the foundation.</p>
-        <p>DevOS is for when you're past that. When you need a machine running on the absolute fly — no configuration marathon, no driver hunting, no half-working trackpad. Boot, install, work.</p>
+        <p>Scionux is for when you're past that. When you need a machine running on the absolute fly — no configuration marathon, no driver hunting, no half-working trackpad. Boot, install, work.</p>
         <p class="prose-welcome">If that's you — welcome.</p>
       </div>
     </div>
@@ -947,9 +947,9 @@ footer {
         <div class="compare-size-num n-macos">15.5<span class="compare-size-unit">GB</span></div>
         <p>The macOS Sequoia installer is 15.5 GB. It requires 25 GB of free space to install. And it won't even run on your MacBook.</p>
       </div>
-      <div class="compare-card compare-devos">
-        <div class="compare-tag tag-devos">DevOS</div>
-        <div class="compare-size-num n-devos">3<span class="compare-size-unit">GB</span></div>
+      <div class="compare-card compare-scionux">
+        <div class="compare-tag tag-scionux">Scionux</div>
+        <div class="compare-size-num n-scionux">3<span class="compare-size-unit">GB</span></div>
         <p>Boot it from a USB stick in under a minute. Try everything — LibreOffice, GIMP, Brave, the full terminal stack. If you like it, install it. If you don't, pull the stick out and walk away. Nothing touched, nothing lost.</p>
       </div>
     </div>
@@ -968,7 +968,7 @@ footer {
     </div>
 
     <div class="install-intro reveal">
-      DevOS uses Calamares — the same battle-tested graphical installer used by Manjaro, KDE Neon, and dozens of other major distributions. Click through location, keyboard, partitioning, and user setup.
+      Scionux uses Calamares — the same battle-tested graphical installer used by Manjaro, KDE Neon, and dozens of other major distributions. Click through location, keyboard, partitioning, and user setup.
     </div>
 
     <div class="install-grid">
@@ -1019,7 +1019,7 @@ footer {
 
     </div>
 
-    <p class="install-closing reveal">Installing an OS should feel safe. DevOS makes it feel safe.</p>
+    <p class="install-closing reveal">Installing an OS should feel safe. Scionux makes it feel safe.</p>
   </section>
 
   <div class="divider"></div>
@@ -1121,7 +1121,7 @@ footer {
       <div class="feat-card reveal">
         <div class="feat-icon-wrap">📦</div>
         <h3 class="feat-title">GUI Installer</h3>
-        <p class="feat-desc">Calamares installer with full DevOS branding. Click through location, keyboard, partitions, and user setup. Systemd-boot configured automatically. No terminal required.</p>
+        <p class="feat-desc">Calamares installer with full Scionux branding. Click through location, keyboard, partitions, and user setup. Systemd-boot configured automatically. No terminal required.</p>
         <div class="feat-chips">
           <span class="chip">calamares</span>
           <span class="chip">systemd-boot</span>
@@ -1162,12 +1162,12 @@ footer {
             <div class="b-dot y"></div>
             <div class="b-dot g"></div>
           </div>
-          <div class="b-url">saldevx.github.io/devos/installer-preview.html</div>
+          <div class="b-url">saldevx.github.io/scionux/installer-preview.html</div>
           <a class="b-open" href="installer-preview.html" target="_blank">Open ↗</a>
         </div>
         <iframe
           src="installer-preview.html"
-          title="DevOS Installer Preview"
+          title="Scionux Installer Preview"
           loading="lazy">
         </iframe>
       </div>
@@ -1216,12 +1216,12 @@ footer {
       <span>Dev</span><span>OS</span>
     </div>
     <nav class="footer-links">
-      <a href="https://github.com/SalDevX/devos" target="_blank">GitHub</a>
-      <a href="https://github.com/SalDevX/devos/blob/master/packages.x86_64" target="_blank">Packages</a>
+      <a href="https://github.com/SalDevX/scionux" target="_blank">GitHub</a>
+      <a href="https://github.com/SalDevX/scionux/blob/master/packages.x86_64" target="_blank">Packages</a>
       <a href="installer-preview.html">Installer Preview</a>
-      <a href="https://github.com/SalDevX/devos#build-the-iso" target="_blank">Build from Source</a>
+      <a href="https://github.com/SalDevX/scionux#build-the-iso" target="_blank">Build from Source</a>
       <a href="https://wiki.archlinux.org" target="_blank">Arch Wiki</a>
-      <a href="https://github.com/SalDevX/devos/blob/master/LICENSE" target="_blank">MIT License</a>
+      <a href="https://github.com/SalDevX/scionux/blob/master/LICENSE" target="_blank">MIT License</a>
     </nav>
     <p class="footer-copy">
       Built on <a href="https://archlinux.org" target="_blank" style="color:var(--blue);text-decoration:none">Arch Linux</a> ·

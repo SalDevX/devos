@@ -1,0 +1,9 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <!-- prefix "/" + file "scionuxnetwork.qml" => resource ":/scionuxnetwork.qml".
+         With qmlSearch:qrc + qmlFilename:scionuxnetwork (scionuxnetwork.conf),
+         Calamares' searchQmlFile() resolves "qrc:/scionuxnetwork.qml". -->
+    <qresource prefix="/">
+        <file>scionuxnetwork.qml</file>
+    </qresource>
+</RCC>

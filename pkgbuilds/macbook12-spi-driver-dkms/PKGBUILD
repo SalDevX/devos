@@ -1,7 +1,7 @@
-# DevOS fork of the AUR `macbook12-spi-driver-dkms` PKGBUILD.
+# Scionux fork of the AUR `macbook12-spi-driver-dkms` PKGBUILD.
 #
 # WHY A FORK: the upstream driver predates several kernel changes and no longer
-# compiles on linux-lts >= 6.12 (the kernel DevOS ships). Two breakages in
+# compiles on linux-lts >= 6.12 (the kernel Scionux ships). Two breakages in
 # applespi.c, plus the bundled apple-ib-* modules duplicate apple-ib-drv:
 #
 #   1. kernel 6.12 removed the <asm/unaligned.h> wrapper -> use <linux/unaligned.h>
@@ -16,7 +16,7 @@
 # prepare() applies (1) and (2) and trims the Makefile to applespi; the shipped
 # dkms.conf builds only applespi. Everything else matches the AUR recipe.
 #
-# Built by devos/tools/build-aur-repo.sh via the `local:pkgbuilds/macbook12-spi-driver-dkms`
+# Built by scionux/tools/build-aur-repo.sh via the `local:pkgbuilds/macbook12-spi-driver-dkms`
 # entry in aur-build-list.txt. On the next kernel bump, re-verify the two patches
 # still apply (a test compile against /usr/lib/modules/<kver>/build is enough).
 #
@@ -26,7 +26,7 @@ _pkgbase=macbook12-spi-driver
 pkgname=(${_pkgbase}-dkms)
 pkgver=0+git.315
 pkgrel=2
-pkgdesc="Driver for the SPI keyboard and trackpad on 2015-2017 MacBook (Pro) (DevOS build: applespi only, patched for kernel >=6.12)"
+pkgdesc="Driver for the SPI keyboard and trackpad on 2015-2017 MacBook (Pro) (Scionux build: applespi only, patched for kernel >=6.12)"
 arch=('i686' 'x86_64')
 url="https://github.com/marc-git/macbook12-spi-driver"
 license=('GPL2')
@@ -59,7 +59,7 @@ prepare() {
     #     duplicate apple-ib-drv-dkms-git (apple-ibridge.ko / apple-touchbar.ko).
     sed -i '/^obj-m += apple-ib/d' Makefile
 
-    msg2 "DevOS: patched applespi for kernel >=6.12 and trimmed build to applespi only."
+    msg2 "Scionux: patched applespi for kernel >=6.12 and trimmed build to applespi only."
 }
 
 package() {

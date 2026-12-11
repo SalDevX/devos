@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Generate the DevOS boot-menu splash images from the shared brand assets.
+"""Generate the Scionux boot-menu splash images from the shared brand assets.
 
 Produces:
   * syslinux/splash.png   640x480  — BIOS boot menu background (vesamenu.c32)
   * grub/background.png   1920x1080 — UEFI GRUB menu background (when wired up)
 
-Both reuse the same brand as the Plymouth theme: the pre-rendered DevOS wordmark
-(devos-logo.png) on the #111111 background (the same SetBackgroundTopColor the
+Both reuse the same brand as the Plymouth theme: the pre-rendered Scionux wordmark
+(sxn-logo.png) on the #111111 background (the same SetBackgroundTopColor the
 Plymouth script uses). Re-run after changing the logo. Pillow only — no network,
 no API cost.
 
@@ -17,9 +17,9 @@ import os
 
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # devos/
-THEME = os.path.join(ROOT, "airootfs/usr/share/plymouth/themes/devos")
-LOGO = os.path.join(THEME, "devos-logo.png")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # scionux/
+THEME = os.path.join(ROOT, "airootfs/usr/share/plymouth/themes/scionux")
+LOGO = os.path.join(THEME, "sxn-logo.png")
 FONT = os.path.join(THEME, "Geist-Light.ttf")
 
 BG = (17, 17, 17)  # #111111 — matches Plymouth SetBackgroundTopColor(0.067,...)
@@ -29,8 +29,8 @@ FG = (255, 255, 255)
 def _wordmark(target_width):
     """Return an RGBA wordmark scaled so its width == target_width.
 
-    Prefers the pre-rendered devos-logo.png (no font dependency); falls back to
-    rendering "DevOS" with Geist-Light if the logo is missing."""
+    Prefers the pre-rendered sxn-logo.png (no font dependency); falls back to
+    rendering "Scionux" with Geist-Light if the logo is missing."""
     if os.path.isfile(LOGO):
         logo = Image.open(LOGO).convert("RGBA")
         h = round(logo.height * target_width / logo.width)
@@ -41,9 +41,9 @@ def _wordmark(target_width):
         else ImageFont.load_default()
     tmp = Image.new("RGBA", (target_width, size * 2), (0, 0, 0, 0))
     d = ImageDraw.Draw(tmp)
-    box = d.textbbox((0, 0), "devOS", font=font)
+    box = d.textbbox((0, 0), "Scionux", font=font)
     img = Image.new("RGBA", (box[2] - box[0], box[3] - box[1]), (0, 0, 0, 0))
-    ImageDraw.Draw(img).text((-box[0], -box[1]), "devOS",
+    ImageDraw.Draw(img).text((-box[0], -box[1]), "Scionux",
                              font=font, fill=FG + (230,))
     return img
 

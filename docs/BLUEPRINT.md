@@ -1,34 +1,34 @@
-# DevOS Blueprint — Golden-State Capture of `workstation`
+# Scionux Blueprint — Golden-State Capture of `workstation`
 
 Captured: 2026-05-26 · Source host: `workstation` · Base: Arch Linux (rolling) · Arch: x86_64
 Hardware: Apple MacBook (Intel Haswell "Crystal Well", `i915`, Broadcom Wi-Fi, Magic Trackpad/Mouse)
 
-> This document is the blueprint for building **DevOS**, a custom Arch-based ISO that
+> This document is the blueprint for building **Scionux**, a custom Arch-based ISO that
 > reproduces this machine's full stack. Raw captures live alongside this file in
 > `~/devos-blueprint/` (package lists, xfconf dumps, copied dotfiles, copied unit files,
 > xorg configs, and the canonical XFCE perchannel XMLs).
 
-## Corrections applied (2026-05-26) — DevOS scope
+## Corrections applied (2026-05-26) — Scionux scope
 
 The capture below describes the **source machine** (host `workstation`), a hybrid box. Per
-project decisions it splits into two distros; DevOS takes only the developer half:
+project decisions it splits into two distros; Scionux takes only the developer half:
 
-| Topic | DevOS (`devos/` profile) | MusicOS (separate project) |
+| Topic | Scionux (`scionux/` profile) | MusicOS (separate project) |
 |---|---|---|
 | Default session | **XFCE** | dwm |
 | Kernel | `linux-lts` | `linux-rt` / `linux-rt-lts` |
 | Browser | **Brave stable** (`brave-bin`), config dir `…/Brave-Browser` | n/a |
 | Audio/DAW | excluded (see `audio-packages-review.txt`) | JACK/LV2/`daw.target` |
 
-- **Boot:** systemd-boot (confirmed). Template in `devos/installer/loader/`. Source root
+- **Boot:** systemd-boot (confirmed). Template in `scionux/installer/loader/`. Source root
   `PARTUUID=YOUR-PARTUUID-HERE` is **scrubbed** to `YOUR-PARTUUID-HERE`; `install.sh` auto-fills
   the real value from the mounted target at install time.
 - **Login:** no display manager, **no greeter** (`arcade-greeter` dropped). Pure
   TTY → `startx` → XFCE, with optional `getty` autologin for a single user.
 - **Scrub:** `/home/user` → `/home/user`, PARTUUID, Wi-Fi SSIDs removed,
-  `~/.zshenv.secret` excluded. Applied by `devos/tools/scrub.sh`.
+  `~/.zshenv.secret` excluded. Applied by `scionux/tools/scrub.sh`.
 
-A buildable archiso profile implementing the above lives in **`devos/`** (see its README).
+A buildable archiso profile implementing the above lives in **`scionux/`** (see its README).
 Sections 1–8 below are the original full-machine capture; read them through this lens
 (e.g. §0's RT kernels and §1's audio stack belong to MusicOS).
 
@@ -148,7 +148,7 @@ Nerd fonts (`ttf-firacode-nerd`, `ttf-jetbrains-mono-nerd`, `ttf-hack-nerd`, `tt
 | Editors/IDEs | VS Code, Neovim, Vim, Helix, Qt Creator |
 | Rust | via `rustup` (`~/.cargo/env` sourced in `.zshenv`) — not a pacman package |
 
-> Note: `python` is system 3.14 with a very large global site-packages. For DevOS, decide whether to
+> Note: `python` is system 3.14 with a very large global site-packages. For Scionux, decide whether to
 > reproduce the global Python (fragile, externally-managed) or ship a lean base and let users opt in
 > via `uv`/`pyenv`/venvs. Recommend the latter.
 
@@ -266,7 +266,7 @@ Nerd fonts (`ttf-firacode-nerd`, `ttf-jetbrains-mono-nerd`, `ttf-hack-nerd`, `tt
 **DAW mode** (custom systemd target): `daw-prep.service` (`WantedBy=daw.target`) runs `/usr/local/bin/daw-prep.sh`:
 `rfkill block wifi/bluetooth`, `swapoff -a`, reset zram, pin `snd_hda_intel` IRQs→CPU2 and `xhci_hcd`→CPU3.
 `daw.target` **conflicts with** NetworkManager/bluetooth/pulseaudio/pipewire/wireplumber (full isolation
-for low-latency tracking). Triggered via the `/usr/local/bin/daw` helper. This is a signature DevOS feature.
+for low-latency tracking). Triggered via the `/usr/local/bin/daw` helper. This is a signature Scionux feature.
 
 ---
 
@@ -301,8 +301,8 @@ Archived-but-inactive variants (older/DAW): `lid.sh` (hardcoded user, no detect)
 `lid.handler.backup` (no xfdashboard relaunch), `lid.reaper.sh` & `lid.sh.reaper`
 (audio user, `xset dpms` blank → MusicOS, in `musicos/acpi/`).
 
-**DevOS integration (done):** active `lid.handler.sh` + `handler.sh` + `events/` →
-`devos/airootfs/etc/acpi/`; logind drop-in `…/logind.conf.d/10-devos-lid.conf`;
+**Scionux integration (done):** active `lid.handler.sh` + `handler.sh` + `events/` →
+`scionux/airootfs/etc/acpi/`; logind drop-in `…/logind.conf.d/10-sxn-lid.conf`;
 `disable-wakeup.service` enabled; `acpid` enabled in `customize_airootfs.sh`.
 ⚠ Output names `eDP1`/`DP2` and ACPI nodes `XHC1`/`LID0` are **hardware-specific** —
 adjust per machine via `xrandr` and `cat /proc/acpi/wakeup`.
@@ -311,7 +311,7 @@ adjust per machine via `xrandr` and `cat /proc/acpi/wakeup`.
 
 ## 6. Missing pieces (manual steps — NOT reproducible from packages alone)
 
-These must be vendored into the DevOS repo as files; they don't come from any pacman/AUR package:
+These must be vendored into the Scionux repo as files; they don't come from any pacman/AUR package:
 
 1. **dwm binary + source** — `/usr/local/bin/dwm` is a locally-compiled ELF. Source found at
    `~/dwm-config/dwm-6.5`. → Vendor the patched source + `config.h`; build during ISO or ship binary.
@@ -319,7 +319,7 @@ These must be vendored into the DevOS repo as files; they don't come from any pa
 3. **Custom login greeter** — there is **no display manager**. A bespoke greeter exists:
    `arcade-greeter.service` + `/usr/local/bin/{greeter.sh, arcade-greeter.sh, arcade-login.sh,
    greeter-pam.py, pam-login.py, dimension-greter.sh}`. → Reverse-engineer the boot→login→startx flow
-   (likely getty autologin → greeter → `startx`). Decide DevOS default (greeter vs. `ly`/`lightdm`).
+   (likely getty autologin → greeter → `startx`). Decide Scionux default (greeter vs. `ly`/`lightdm`).
 4. **Custom `/usr/local/bin` toolkit (~60 items)** — DAW (`daw`, `daw-prep.sh`, `carla-RT`, `patchance-rt`,
    `brave-rt`, `reaper15`, `jack_volume`, `ZLEQ`, `byod`, `rtmon`/`trmon`, `cpu-performance*.sh`,
    `pin-system-irqs.sh`), security (`block_malicious_ips.sh`, `dsniff`, `sniff`, `chromium`→firejail),
@@ -345,9 +345,9 @@ These must be vendored into the DevOS repo as files; they don't come from any pa
     `/home/user` paths in panel launchers, scripts, and the alacritty self-referential symlink.
 11. **External app installs** — Blender (`~/Applications`), FreeCAD/Ondsel/Friction AppImages,
     Tor Browser (`/opt`), `~/.cargo` (rustup), `~/.npm-global`, `~/.tmux/plugins` (TPM). Decide which
-    DevOS ships vs. documents as post-install.
+    Scionux ships vs. documents as post-install.
 12. **Audio stack ambiguity** — both PulseAudio (autostart + pkgs) and PipeWire (user units) are present.
-    Pick one canonical path for DevOS (recommend PipeWire + `pipewire-jack`, keep JACK2 for pro use).
+    Pick one canonical path for Scionux (recommend PipeWire + `pipewire-jack`, keep JACK2 for pro use).
 13. **xinitrc resolution is hardcoded** (`eDP-1 1680x1050@60`) — make conditional/auto for other hardware.
 
 ---
@@ -357,9 +357,9 @@ These must be vendored into the DevOS repo as files; they don't come from any pa
 Start from `/usr/share/archiso/configs/releng/` (you already have `archiso` installed):
 
 ```
-devos/
-├── profiledef.sh                 # ISO name=devos, label, applications, file perms (mode of custom scripts!)
-├── pacman.conf                   # core/extra/multilib + [devos-local] custom repo (for AUR builds)
+scionux/
+├── profiledef.sh                 # ISO name=scionux, label, applications, file perms (mode of custom scripts!)
+├── pacman.conf                   # core/extra/multilib + [sxn-local] custom repo (for AUR builds)
 ├── packages.x86_64               # ← seed from packages-repo.txt (549), minus *-debug, plus prebuilt-AUR names
 ├── bootstrap_packages.x86_64
 ├── efiboot/  syslinux/  grub/    # bootloader menus (match systemd-boot target if used)
@@ -380,21 +380,21 @@ devos/
 │   ├── usr/local/bin/             # dwm, slstatus, daw, daw-prep.sh, clean_caches, greeter scripts, …
 │   └── root/customize_airootfs.sh # locale-gen, enable services, build AUR→local repo, useradd reaper, groups
 ├── local-repo/                   # prebuilt AUR .pkg.tar.zst (brave-nightly-bin, vscode, dwm-systray, …)
-└── build steps                   # mkarchiso -v -w work/ -o out/ devos/
+└── build steps                   # mkarchiso -v -w work/ -o out/ scionux/
 ```
 
 Conventions:
 - **`profiledef.sh` `file_permissions`** must mark `/usr/local/bin/*` and greeter scripts `0:0:755`.
 - Enabled services = symlinks under `airootfs/etc/systemd/system/*.target.wants/` (mirror §5 base list).
 - DKMS: include every kernel's `*-headers` so modules build in `customize_airootfs.sh` (or on first boot).
-- Keep AUR out of `packages.x86_64`; build it into `local-repo/` and reference via a `[devos-local]` repo.
+- Keep AUR out of `packages.x86_64`; build it into `local-repo/` and reference via a `[sxn-local]` repo.
 
 ---
 
-## 8. Phase 1 TODO (ordered — to begin the DevOS repo)
+## 8. Phase 1 TODO (ordered — to begin the Scionux repo)
 
-1. **Init the repo.** `git init devos`; commit this `~/devos-blueprint/` as `docs/blueprint/` (raw captures + this file).
-2. **Scaffold the profile.** `cp -r /usr/share/archiso/configs/releng devos/profile`; rename to DevOS in `profiledef.sh`.
+1. **Init the repo.** `git init scionux`; commit this `~/devos-blueprint/` as `docs/blueprint/` (raw captures + this file).
+2. **Scaffold the profile.** `cp -r /usr/share/archiso/configs/releng scionux/profile`; rename to Scionux in `profiledef.sh`.
 3. **Seed packages.** Copy `packages-repo.txt` → `profile/packages.x86_64`; strip `*-debug`; validate each
    exists in core/extra/multilib (`pacman -Si`); move anything that doesn't to the AUR build list.
 4. **Capture the root-only bits (needs sudo on `workstation`).** Bootloader (`bootctl status`, `/boot/loader/`,
@@ -405,12 +405,12 @@ Conventions:
 6. **Vendor custom binaries/scripts.** Add `~/dwm-config/dwm-6.5` source (+ slstatus) to the repo; build
    in `customize_airootfs.sh`. Copy the curated `/usr/local/bin` toolkit.
 7. **Stand up the AUR pipeline.** Script `paru`/`makepkg` builds of the 162 foreign pkgs into `local-repo/`;
-   wire `[devos-local]` into the profile `pacman.conf`.
+   wire `[sxn-local]` into the profile `pacman.conf`.
 8. **Write `customize_airootfs.sh`.** locale-gen, set vconsole font, create `wheel`/`audio` users + groups
    (`realtime`, `audio`, `docker`, …), enable the §5 service set, install DKMS modules, apply skel.
 9. **Decide the canonical audio + login model** (PipeWire vs Pulse; custom greeter vs `ly`) and the DAW-mode
-   UX (`daw.target` toggle). Document as DevOS's two headline features.
-10. **First build + boot test.** `mkarchiso -v -w work -o out devos/profile`; boot in QEMU; verify dwm + XFCE
+   UX (`daw.target` toggle). Document as Scionux's two headline features.
+10. **First build + boot test.** `mkarchiso -v -w work -o out scionux/profile`; boot in QEMU; verify dwm + XFCE
     sessions, gestures, audio, and `daw.target` switching. Iterate.
 
 ---

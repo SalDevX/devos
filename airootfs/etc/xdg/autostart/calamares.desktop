@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=DevOS Installer
-Comment=Install DevOS to your hard drive
-Exec=devos-calamares
+Name=Scionux Installer
+Comment=Install Scionux to your hard drive
+Exec=sxn-calamares
 Icon=calamares
 NoDisplay=true
 Categories=System;

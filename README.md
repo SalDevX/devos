@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/installer-animation.svg" alt="DevOS Installer" width="900"/>
+<img src="docs/installer-animation.svg" alt="Scionux Installer" width="900"/>
 
 <br/>
 
-# DevOS
+# Scionux
 
 **Arch Linux for developers who want everything working on day one.**  
 XFCE desktop · LTS kernel · Calamares GUI installer · Apple MacBook ready.
@@ -12,7 +12,7 @@ XFCE desktop · LTS kernel · Calamares GUI installer · Apple MacBook ready.
 <br/>
 
 [![Arch-based](https://img.shields.io/badge/based%20on-Arch%20Linux-1793d1?logo=archlinux&logoColor=white&style=flat-square)](https://archlinux.org)
-[![Release](https://img.shields.io/badge/release-rolling-1793d1?style=flat-square)](https://github.com/SalDevX/devos/releases)
+[![Release](https://img.shields.io/badge/release-rolling-1793d1?style=flat-square)](https://github.com/SalDevX/scionux/releases)
 [![Kernel](https://img.shields.io/badge/kernel-linux--lts-1a1a2e?logo=linux&logoColor=white&style=flat-square)](https://archlinux.org/packages/core/x86_64/linux-lts/)
 [![Installer](https://img.shields.io/badge/installer-calamares-1793d1?style=flat-square)](https://calamares.io)
 [![MacBook](https://img.shields.io/badge/Apple%20MacBook-ready-28ca41?logo=apple&logoColor=white&style=flat-square)](#apple-macbook-support)
@@ -20,7 +20,7 @@ XFCE desktop · LTS kernel · Calamares GUI installer · Apple MacBook ready.
 
 <br/>
 
-[**Live Installer Preview →**](https://SalDevX.github.io/devos/installer-preview.html)
+[**Live Installer Preview →**](https://SalDevX.github.io/scionux/installer-preview.html)
 &nbsp;&nbsp;·&nbsp;&nbsp;
 [**Build the ISO →**](#build-the-iso)
 &nbsp;&nbsp;·&nbsp;&nbsp;
@@ -30,13 +30,13 @@ XFCE desktop · LTS kernel · Calamares GUI installer · Apple MacBook ready.
 
 ---
 
-## What is DevOS?
+## What is Scionux?
 
-DevOS is a custom Arch Linux distribution assembled from a battle-tested developer workstation. It ships as a **bootable ISO** with a friendly **Calamares GUI installer** — no manual partitioning commands, no `pacstrap`, no post-install configuration marathon.
+Scionux is a custom Arch Linux distribution assembled from a battle-tested developer workstation. It ships as a **bootable ISO** with a friendly **Calamares GUI installer** — no manual partitioning commands, no `pacstrap`, no post-install configuration marathon.
 
 Boot the ISO. Click through the installer. Reboot into a fully configured XFCE desktop with your browser, editor, container runtime, and dev toolchain already in place.
 
-> The realtime-audio / DAW variant (dwm, `linux-rt`, JACK, LV2 plugins) is the separate **MusicOS** project — DevOS is the developer workstation build.
+> The realtime-audio / DAW variant (dwm, `linux-rt`, JACK, LV2 plugins) is the separate **MusicOS** project — Scionux is the developer workstation build.
 
 ---
 
@@ -109,7 +109,7 @@ Boot the ISO. Click through the installer. Reboot into a fully configured XFCE d
 
 ## Apple MacBook Support
 
-DevOS ships with full Apple MacBook hardware support out of the box. No post-install driver hunting.
+Scionux ships with full Apple MacBook hardware support out of the box. No post-install driver hunting.
 
 | Hardware | Solution | Status |
 |:---|:---|:---:|
@@ -149,11 +149,11 @@ WiFi connects automatically on first boot. The `wl` module loads at boot — ope
 
 1. Write the ISO to a USB drive:
    ```bash
-   sudo dd if=devos-*.iso of=/dev/sdX bs=4M status=progress oflag=sync
+   sudo dd if=scionux-*.iso of=/dev/sdX bs=4M status=progress oflag=sync
    ```
 2. Boot the USB on your target machine
 3. Connect to WiFi via the panel applet (Broadcom loads automatically)
-4. Double-click **"Install DevOS"** on the desktop
+4. Double-click **"Install Scionux"** on the desktop
 5. Follow the steps: Location → Keyboard → Partitions → Users → Install → Reboot
 
 The installer erases the selected disk and configures `systemd-boot` with a GPT layout: 512 MiB ESP + ext4 root.
@@ -173,7 +173,7 @@ mount          /dev/sdX2 /mnt
 mount --mkdir  /dev/sdX1 /mnt/boot
 
 # 3. Run installer
-sudo bash /opt/devos/installer/install.sh
+sudo bash /opt/scionux/installer/install.sh
 ```
 
 `install.sh` runs `pacstrap`, generates `fstab`, applies the system overlay, installs `systemd-boot`, and auto-fills the root PARTUUID — no manual loader entry editing.
@@ -217,9 +217,9 @@ Build from source on any Arch Linux system:
 
 ```bash
 sudo pacman -S archiso git
-git clone https://github.com/SalDevX/devos
-cd devos
-sudo mkarchiso -v -w /tmp/devos-work -o ./out .
+git clone https://github.com/SalDevX/scionux
+cd scionux
+sudo mkarchiso -v -w /tmp/sxn-work -o ./out .
 ```
 
 ### Including AUR packages
@@ -227,8 +227,8 @@ sudo mkarchiso -v -w /tmp/devos-work -o ./out .
 `packages.x86_64` is official-repo only. For a full build with Brave, Calamares, xfdashboard, and 112 other AUR packages, pre-build a local repo:
 
 ```bash
-./tools/build-aur-repo.sh ~/devos-local    # builds all 115 AUR packages
-# Uncomment [devos-local] in pacman.conf, then re-run mkarchiso
+./tools/build-aur-repo.sh ~/sxn-local    # builds all 115 AUR packages
+# Uncomment [sxn-local] in pacman.conf, then re-run mkarchiso
 ```
 
 ---
@@ -236,11 +236,11 @@ sudo mkarchiso -v -w /tmp/devos-work -o ./out .
 ## Repo Layout
 
 ```
-devos/
+scionux/
 ├── profiledef.sh              archiso ISO metadata
 ├── packages.x86_64            470 official-repo packages
 ├── aur-build-list.txt         115 AUR packages (priority-ordered)
-├── pacman.conf                build repos (+ optional [devos-local])
+├── pacman.conf                build repos (+ optional [sxn-local])
 ├── airootfs/
 │   ├── etc/
 │   │   ├── calamares/         GUI installer config, branding, scripts
@@ -280,6 +280,6 @@ For general Arch Linux questions, the [Arch Wiki](https://wiki.archlinux.org) is
 
 <div align="center">
 
-[Installer Preview](https://SalDevX.github.io/devos/installer-preview.html) &nbsp;·&nbsp; [Arch Wiki](https://wiki.archlinux.org) &nbsp;·&nbsp; [Calamares](https://calamares.io) &nbsp;·&nbsp; [archiso docs](https://wiki.archlinux.org/title/Archiso)
+[Installer Preview](https://SalDevX.github.io/scionux/installer-preview.html) &nbsp;·&nbsp; [Arch Wiki](https://wiki.archlinux.org) &nbsp;·&nbsp; [Calamares](https://calamares.io) &nbsp;·&nbsp; [archiso docs](https://wiki.archlinux.org/title/Archiso)
 
 </div>

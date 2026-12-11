@@ -1,6 +1,6 @@
-# DevOS fork of the AUR `vala-panel-appmenu` pkgbase (25.04 release split).
+# Scionux fork of the AUR `vala-panel-appmenu` pkgbase (25.04 release split).
 #
-# WHY A FORK: all the appmenu pieces DevOS needs (the xfce4-panel `appmenu`
+# WHY A FORK: all the appmenu pieces Scionux needs (the xfce4-panel `appmenu`
 # plugin = libappmenu.so, the registrar DBus hub, and the glib translator) are
 # SPLIT packages of ONE pkgbase `vala-panel-appmenu`. You cannot build them by
 # their split names — `git clone https://aur.archlinux.org/<split>.git` returns
@@ -8,12 +8,12 @@
 # exist". You must build the pkgbase, which emits every split in one makepkg run.
 #
 # But the upstream pkgbase ALSO builds the mate/budgie/valapanel variants, which
-# depend on mate-panel / budgie-desktop / vala-panel (vala-panel is AUR) — DevOS
+# depend on mate-panel / budgie-desktop / vala-panel (vala-panel is AUR) — Scionux
 # ships none of those, and pulling them in would bloat/break the build. The
 # PKGBUILD uses `-Dauto_features=disabled`, so each variant only builds when its
 # `_build_*` toggle flips `-D<panel>=enabled`. We flip mate/budgie/vala OFF and
 # keep xfce + registrar + translator (+ the meta + locale). Result: one local:
-# line builds exactly the global-menu stack DevOS wants, all with light official
+# line builds exactly the global-menu stack Scionux wants, all with light official
 # deps. On a version bump, re-pull upstream and re-apply these toggle flips.
 #
 # Wired via `local:pkgbuilds/vala-panel-appmenu` in aur-build-list.txt.
@@ -22,8 +22,8 @@
 # Contributer: Yamada Hayao <hayao@fascode.net>
 # Contributer: rilian-la-te <ria.freelander@gmail.com>
 
-## options — DevOS: only xfce (+ registrar + translator). mate/budgie/vala OFF:
-## they need mate-panel / budgie-desktop / vala-panel (AUR), which DevOS doesn't ship.
+## options — Scionux: only xfce (+ registrar + translator). mate/budgie/vala OFF:
+## they need mate-panel / budgie-desktop / vala-panel (AUR), which Scionux doesn't ship.
 : ${_build_mate:=false}
 : ${_build_xfce:=true}
 : ${_build_vala:=false}
@@ -47,19 +47,19 @@ makedepends=(
   'gobject-introspection'
   'meson'
   'vala'
-  # DevOS: needed to compile the xfce variant on a host without XFCE installed
+  # Scionux: needed to compile the xfce variant on a host without XFCE installed
   # (the ISO build host / chroot). Upstream relies on them being pre-present.
   'xfce4-panel'
   'xfconf'
 )
 
-# DevOS: unique source-checkout name (decoupled from pkgbase). build-aur-repo
-# shares one SRCDEST (/var/tmp/devos-makepkg) across all packages, so a generic
+# Scionux: unique source-checkout name (decoupled from pkgbase). build-aur-repo
+# shares one SRCDEST (/var/tmp/sxn-makepkg) across all packages, so a generic
 # "vala-panel-appmenu" checkout collides with any other pkg that cloned a source
 # of the same name from a different URL (the old standalone registrar cloned it
 # from github → makepkg aborts: "not a clone of <gitlab url>"). A unique name
 # guarantees our gitlab checkout never shares a path with anyone else's.
-_pkgsrc="${_pkgname}-devos-src"
+_pkgsrc="${_pkgname}-sxn-src"
 source=("$_pkgsrc"::"git+$url.git#tag=$pkgver")
 sha256sums=('843b24f98f02feb8cbfdda26630018ae95f8ac4959de9deb88cf1a13506f845f')
 

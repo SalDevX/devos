@@ -1,7 +1,0 @@
-[Desktop Entry]
-Name=DevOS Recovery (clean config)
-Comment=Minimal Xfce started with a pristine config — log in here to repair a broken desktop
-Exec=/usr/local/bin/devos-recovery-session
-Icon=
-Type=Application
-DesktopNames=XFCE

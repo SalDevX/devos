@@ -1,0 +1,16 @@
+[Unit]
+Description=Scionux Broadcom Mac Wi-Fi firmware stager (BCM4364/4377/4378)
+Documentation=file:/usr/local/bin/sxn-wifi-firmware
+After=systemd-modules-load.service
+Wants=network-pre.target
+# Must land the firmware BEFORE the driver selector loads brcmfmac.
+Before=sxn-wifi-driver.service network-pre.target NetworkManager.service
+ConditionVirtualization=!container
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/sxn-wifi-firmware
+
+[Install]
+WantedBy=multi-user.target

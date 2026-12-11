@@ -5,14 +5,14 @@
   <property name="backdrop" type="empty">
     <property name="screen0" type="empty">
       <!-- Per-monitor backdrop fallbacks for common connector names. The real
-           default is applied at session start by ~/.config/devos/display.sh,
+           default is applied at session start by ~/.config/scionux/display.sh,
            which detects the connected output(s) at runtime and sets the
            wallpaper for whatever name they enumerate under (eDP1 / eDP-1 /
            eDP-1-1, ...). These static nodes only matter if that hook can't run;
            never depend on a specific connector name being present here. -->
       <property name="monitoreDP-1" type="empty">
         <property name="workspace0" type="empty">
-          <property name="last-image" type="string" value="/usr/share/backgrounds/devos/boliviainteligente-37WxvlfW3to-unsplash.jpg"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/scionux/boliviainteligente-37WxvlfW3to-unsplash.jpg"/>
           <property name="rgba1" type="array">
             <value type="double" value="0.98431372549019602"/>
             <value type="double" value="0.94509803921568625"/>
@@ -25,7 +25,7 @@
       </property>
       <property name="monitoreDP1" type="empty">
         <property name="workspace0" type="empty">
-          <property name="last-image" type="string" value="/usr/share/backgrounds/devos/boliviainteligente-37WxvlfW3to-unsplash.jpg"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/scionux/boliviainteligente-37WxvlfW3to-unsplash.jpg"/>
           <property name="rgba1" type="array">
             <value type="double" value="0.98431372549019602"/>
             <value type="double" value="0.94509803921568625"/>
@@ -38,7 +38,7 @@
       </property>
       <property name="monitorDP-2" type="empty">
         <property name="workspace0" type="empty">
-          <property name="last-image" type="string" value="/usr/share/backgrounds/devos/boliviainteligente-37WxvlfW3to-unsplash.jpg"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/scionux/boliviainteligente-37WxvlfW3to-unsplash.jpg"/>
           <property name="rgba1" type="array">
             <value type="double" value="0.98431372549019602"/>
             <value type="double" value="0.94509803921568625"/>
@@ -51,7 +51,7 @@
       </property>
       <property name="monitorDP2" type="empty">
         <property name="workspace0" type="empty">
-          <property name="last-image" type="string" value="/usr/share/backgrounds/devos/boliviainteligente-37WxvlfW3to-unsplash.jpg"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/scionux/boliviainteligente-37WxvlfW3to-unsplash.jpg"/>
           <property name="rgba1" type="array">
             <value type="double" value="0.98431372549019602"/>
             <value type="double" value="0.94509803921568625"/>
@@ -64,7 +64,7 @@
       </property>
       <property name="monitorDP1" type="empty">
         <property name="workspace0" type="empty">
-          <property name="last-image" type="string" value="/usr/share/backgrounds/devos/boliviainteligente-37WxvlfW3to-unsplash.jpg"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/scionux/boliviainteligente-37WxvlfW3to-unsplash.jpg"/>
           <property name="rgba1" type="array">
             <value type="double" value="0.98431372549019602"/>
             <value type="double" value="0.94509803921568625"/>

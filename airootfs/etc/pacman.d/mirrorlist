@@ -1,5 +1,5 @@
 ##
-## DevOS — Arch Linux mirrorlist (live ISO defaults)
+## Scionux — Arch Linux mirrorlist (live ISO defaults)
 ##
 ## These worldwide-tier servers make pacman work immediately on first boot,
 ## before reflector.service has had a chance to re-rank mirrors for the

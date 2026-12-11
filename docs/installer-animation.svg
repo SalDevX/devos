@@ -57,7 +57,7 @@
 <circle cx="20" cy="20" r="7" fill="#ff5f57"/>
 <circle cx="42" cy="20" r="7" fill="#ffbd2e"/>
 <circle cx="64" cy="20" r="7" fill="#28ca41"/>
-<text x="450" y="25" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#555">DevOS Installer</text>
+<text x="450" y="25" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#555">Scionux Installer</text>
 
 <!-- Sidebar background -->
 <rect x="0" y="40" width="200" height="480" fill="#0b0b0b"/>
@@ -187,7 +187,7 @@
 <!-- ═══════════════ SCREEN 3 — USERS ═══════════════ -->
 <g id="s3">
 <text x="550" y="88" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="24" font-weight="700" fill="#ececec">Create User Account</text>
-<text x="550" y="110" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#777">Primary user for your DevOS system</text>
+<text x="550" y="110" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#777">Primary user for your Scionux system</text>
 
 <!-- Avatar -->
 <circle cx="316" cy="218" r="56" fill="#141414" stroke="#1f1f1f" stroke-width="2"/>
@@ -231,7 +231,7 @@
 
 <!-- ═══════════════ SCREEN 4 — INSTALLING ═══════════════ -->
 <g id="s4">
-<text x="550" y="88" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="24" font-weight="700" fill="#ececec">Installing DevOS</text>
+<text x="550" y="88" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="24" font-weight="700" fill="#ececec">Installing Scionux</text>
 <text x="550" y="110" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#777">Setting up your system. This will take a few minutes.</text>
 
 <!-- Brand -->
@@ -241,7 +241,7 @@
 <rect x="236" y="210" width="548" height="16" rx="8" fill="#181818" stroke="#1f1f1f"/>
 <!-- Animated fill -->
 <rect id="pbar" x="236" y="210" width="548" height="16" rx="8" fill="url(#blue-grd)" clip-path="url(#prog-clip)"/>
-<text x="550" y="246" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#444">Installing packages from devos-local repo...</text>
+<text x="550" y="246" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#444">Installing packages from sxn-local repo...</text>
 
 <!-- Terminal window -->
 <rect x="220" y="262" width="560" height="200" rx="8" fill="#080808" stroke="#1c1c1c"/>
@@ -260,7 +260,7 @@
 <text x="236" y="372" font-family="'SF Mono',monospace" font-size="10" fill="#777">installing intel-ucode (20240531-1)...</text>
 <text x="236" y="388" font-family="'SF Mono',monospace" font-size="10" fill="#999">installing xfce4 (4.18.3-1)...</text>
 <text x="236" y="404" font-family="'SF Mono',monospace" font-size="10" fill="#1793d1">installing brave-bin (1.90.0-1)...</text>
-<text x="236" y="420" font-family="'SF Mono',monospace" font-size="10" fill="#1793d1">▶  devos-firstboot.service enabled</text>
+<text x="236" y="420" font-family="'SF Mono',monospace" font-size="10" fill="#1793d1">▶  sxn-firstboot.service enabled</text>
 <!-- Fade overlay -->
 <rect x="220" y="416" width="560" height="46" fill="url(#fade-down)" rx="8"/>
 </g>

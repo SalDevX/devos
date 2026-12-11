@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Scionux Recovery (clean config)
+Comment=Minimal Xfce started with a pristine config — log in here to repair a broken desktop
+Exec=/usr/local/bin/sxn-recovery-session
+Icon=
+Type=Application
+DesktopNames=XFCE

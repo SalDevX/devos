@@ -1,4 +1,4 @@
-# DevOS fork of the AUR `snd-hda-macbookpro-dkms-git` (davidjo CS8409 audio driver).
+# Scionux fork of the AUR `snd-hda-macbookpro-dkms-git` (davidjo CS8409 audio driver).
 #
 # WHY A FORK: on the 2016/2017 MacBook Pro the Cirrus CS8409 codec needs Apple's
 # external speaker amps (MAX98706/SSM3515) initialised — the stock kernel driver
@@ -10,7 +10,7 @@
 # BUILT_MODULE_LOCATION at the old flat `build/hda`. Result: the module COMPILES
 # fine but DKMS can't find it -> "Error! Build failed (location)" -> the module
 # stays `added`, never `installed`, and the stock (silent) codec keeps loading.
-# DevOS runs linux-lts (>= 6.17 always), so we just repoint it to codecs/cirrus.
+# Scionux runs linux-lts (>= 6.17 always), so we just repoint it to codecs/cirrus.
 #
 # Everything else is the upstream AUR recipe. On a future davidjo/AUR update that
 # fixes the path, drop this fork and go back to the plain AUR entry.
@@ -23,7 +23,7 @@ pkgver() {
     sed -nr '/PACKAGE_VERSION/s/^.*="(.*)"$/\1/p' ${srcdir}/snd_hda_macbookpro/dkms.conf
 }
 pkgrel=3
-pkgdesc="Kernel driver for sound on Macs with Cirrus 8409 HDA chips (DevOS: dkms.conf path fixed for kernel >=6.17)"
+pkgdesc="Kernel driver for sound on Macs with Cirrus 8409 HDA chips (Scionux: dkms.conf path fixed for kernel >=6.17)"
 arch=(any)
 url="https://github.com/davidjo/snd_hda_macbookpro"
 license=('GPL-2.0-only')
@@ -68,7 +68,7 @@ package() {
         "${pkgdir}"/usr/src/snd-hda-macbookpro-${pkgver} \
         "${srcdir}/snd_hda_macbookpro/install.cirrus.driver.pre617.sh"
 
-    # DevOS fix: kernel >=6.17 builds the cs8409 .ko under codecs/cirrus/, but the
+    # Scionux fix: kernel >=6.17 builds the cs8409 .ko under codecs/cirrus/, but the
     # upstream dkms.conf points BUILT_MODULE_LOCATION at the old flat build/hda,
     # so DKMS can't locate the module and the install fails (module stays "added").
     # Verified on MacBookPro14,3 that this repoint makes it install + drive speakers.

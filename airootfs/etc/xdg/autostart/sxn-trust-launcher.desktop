@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Trust Scionux Installer Launcher
+Exec=sh -c 'test -f /home/user/Desktop/install-scionux.desktop && gio set /home/user/Desktop/install-scionux.desktop metadata::trusted true'
+NoDisplay=true
+Terminal=false
+X-XFCE-Autostart-Override=true

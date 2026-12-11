@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# DevOS scrubber — strips personal data from the shipped skel AND the canonical
+# Scionux scrubber — strips personal data from the shipped skel AND the canonical
 # xfce-xml/ panel export so the whole repo is publishable.
 # Idempotent; safe to re-run. No personal values are hardcoded in this script.
 #

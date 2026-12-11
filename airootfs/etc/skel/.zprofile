@@ -1,4 +1,4 @@
-# DevOS: TTY -> startx -> XFCE. Auto-start X on the first virtual terminal only.
+# Scionux: TTY -> startx -> XFCE. Auto-start X on the first virtual terminal only.
 # This is the LIVE-ISO login path (no display manager). On the INSTALLED system
 # SDDM owns tty1 (Conflicts=getty@tty1), so this block never triggers there.
 # plymouth-quit-wait.service expects display-manager.service which never fires in
@@ -6,7 +6,7 @@
 if [[ -z ${DISPLAY:-} && ${XDG_VTNR:-0} -eq 1 ]]; then
   pgrep -x plymouthd >/dev/null 2>&1 && plymouth deactivate 2>/dev/null
   clear
-  startx &>/tmp/devos-startx.log
+  startx &>/tmp/sxn-startx.log
   pgrep -x plymouthd >/dev/null 2>&1 && plymouth quit 2>/dev/null
   # X has exited. With no display manager, tty1 becomes visible for a moment on
   # the way out. If the system is shutting down/rebooting, clear it and idle

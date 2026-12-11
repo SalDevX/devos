@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Scionux login wallpaper sync
+Comment=Mirror the desktop wallpaper to the SDDM login screen
+Exec=sxn-sddm-wallpaper-sync
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+NoDisplay=true

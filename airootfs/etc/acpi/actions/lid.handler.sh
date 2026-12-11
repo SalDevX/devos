@@ -170,7 +170,7 @@ if [ "$LID_STATE" = "open" ]; then
     # Outputs just moved; re-attach the dock to the new primary.
     reanchor_plank
 
-    # Start xfdashboard if not already running -- Xfce only. The devos dwm
+    # Start xfdashboard if not already running -- Xfce only. The scionux dwm
     # session (dwm running for the user) brings its own dashboard, and
     # Xfce's must not start inside it.
     if [ -n "$ACTIVE_USER" ] && ! pgrep -u "$ACTIVE_USER" -x dwm >/dev/null \

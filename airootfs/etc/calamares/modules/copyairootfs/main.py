@@ -1,19 +1,19 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """
-DevOS Calamares job module: copyairootfs
+Scionux Calamares job module: copyairootfs
 
-Installs DevOS by rsyncing the running live system ("/") onto the target
+Installs Scionux by rsyncing the running live system ("/") onto the target
 partition — no internet, no pacstrap, every bundled package already present.
-Replaces the built-in unpackfs flow for DevOS's live-copy model.
+Replaces the built-in unpackfs flow for Scionux's live-copy model.
 
 Native replacement for shellprocess@copy-airootfs + copy-airootfs.sh. The key
 fix: rootMountPoint comes from Calamares globalStorage (the exact path the mount
 module mounted), so this module and every built-in module that follows
 (machineid, fstab, ...) operate on the SAME target. This deletes the entire
-/mnt-vs-/tmp/calamares-root detection dance and the /run/devos-rootmountpoint
+/mnt-vs-/tmp/calamares-root detection dance and the /run/sxn-rootmountpoint
 hand-off file that caused the 'chroot: /bin/sh not found' failures.
 
-KEEP IN SYNC: devos/installer/install.sh mirrors the excludes / minimum-size /
+KEEP IN SYNC: scionux/installer/install.sh mirrors the excludes / minimum-size /
 dir-recreation below for the CLI path.
 """
 import glob
@@ -121,7 +121,7 @@ def run():
     avail = st.f_bavail * st.f_frsize
     if avail < MIN_FREE_BYTES:
         return ("Not enough disk space",
-                "The target partition has only {:.1f} GB free, but DevOS needs at "
+                "The target partition has only {:.1f} GB free, but Scionux needs at "
                 "least {:.0f} GB (a 20 GB disk is recommended). Use a larger "
                 "partition.".format(avail / _GIB, MIN_FREE_BYTES / _GIB))
     libcalamares.utils.debug(

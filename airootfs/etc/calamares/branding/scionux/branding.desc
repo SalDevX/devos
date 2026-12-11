@@ -1,0 +1,31 @@
+componentName: scionux
+
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+
+strings:
+    productName:         Scionux
+    shortProductName:    Scionux
+    version:             Rolling
+    shortVersion:        Rolling
+    versionedName:       Scionux (Rolling)
+    shortVersionedName:  Scionux
+    bootloaderEntryName: Scionux
+    productUrl:          https://github.com/SalDevX/scionux
+    supportUrl:          https://wiki.archlinux.org
+    knownIssuesUrl:      https://github.com/SalDevX/scionux/issues
+    releaseNotesUrl:     https://github.com/SalDevX/scionux/releases
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"
+    productWelcome:      "welcome.png"
+
+slideshow:               "show.qml"
+slideshowAPI:            2
+
+style:
+    sidebarBackground:    "#1a1a1a"
+    sidebarText:          "#f0f0f0"
+    sidebarTextSelect:    "#1793d1"
+    sidebarTextHighlight: "#1793d1"

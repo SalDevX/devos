@@ -1,14 +1,14 @@
-# DevOS fork of the AUR `calamares` PKGBUILD.
+# Scionux fork of the AUR `calamares` PKGBUILD.
 #
 # Identical to upstream (same release tarball + sha256 + cmake flags) except for
-# prepare(), which injects DevOS's in-tree view module `devosnetwork` into the
+# prepare(), which injects Scionux's in-tree view module `scionuxnetwork` into the
 # Calamares source tree before the build. Calamares has no external module SDK,
 # so a C++/QML view module can only be built in-tree and shipped by rebuilding
 # Calamares from source.
 #
-# Built by devos/tools/build-aur-repo.sh via the `local:pkgbuilds/calamares`
+# Built by scionux/tools/build-aur-repo.sh via the `local:pkgbuilds/calamares`
 # entry in aur-build-list.txt. Keep pkgver / sha256sums in sync with the AUR
-# package on every Calamares bump, and re-verify against src/calamares-devosnetwork
+# package on every Calamares bump, and re-verify against src/calamares-scionuxnetwork
 # (the QmlViewStep API can change between Calamares releases).
 #
 # Contributor: Rustmilian <Rustmilian@proton.me>   (original AUR recipe)
@@ -17,7 +17,7 @@ _pkgname="calamares"
 pkgname="$_pkgname"
 pkgver=3.4.2
 pkgrel=2
-pkgdesc="Distribution-independent installer framework (DevOS build: + devosnetwork module)"
+pkgdesc="Distribution-independent installer framework (Scionux build: + scionuxnetwork module)"
 url="https://codeberg.org/Calamares/calamares"
 license=("GPL-3.0-or-later")
 arch=('i686' 'x86_64')
@@ -43,18 +43,18 @@ source=("$_pkgname-$pkgver.$_pkgext"::"$url/releases/download/v$pkgver/$_pkgname
 sha256sums=('733bbbb00dc9f84874bd5c22960952f317ea2537565431179fa2152b2fbfdccc')
 
 prepare() {
-  # Inject the DevOS network view module into the Calamares source tree. It is
+  # Inject the Scionux network view module into the Calamares source tree. It is
   # auto-discovered by src/modules/CMakeLists.txt (which globs */CMakeLists.txt)
   # and compiled alongside the stock modules.
   local _repo_root
-  _repo_root="$(cd "$startdir/../.." && pwd)"      # devos/pkgbuilds/calamares -> devos/
-  local _mod="$_repo_root/src/calamares-devosnetwork"
-  [[ -d "$_mod" ]] || { error "DevOS module source not found at $_mod"; return 1; }
+  _repo_root="$(cd "$startdir/../.." && pwd)"      # scionux/pkgbuilds/calamares -> scionux/
+  local _mod="$_repo_root/src/calamares-scionuxnetwork"
+  [[ -d "$_mod" ]] || { error "Scionux module source not found at $_mod"; return 1; }
 
-  rm -rf "$srcdir/$_pkgname-$pkgver/src/modules/devosnetwork"
-  cp -aT "$_mod" "$srcdir/$_pkgname-$pkgver/src/modules/devosnetwork"
+  rm -rf "$srcdir/$_pkgname-$pkgver/src/modules/scionuxnetwork"
+  cp -aT "$_mod" "$srcdir/$_pkgname-$pkgver/src/modules/scionuxnetwork"
   # README.md is harmless in the source tree (CMake only consumes CMakeLists.txt).
-  msg2 "Injected DevOS devosnetwork module into Calamares $pkgver source tree."
+  msg2 "Injected Scionux scionuxnetwork module into Calamares $pkgver source tree."
 }
 
 build() {

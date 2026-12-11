@@ -5,7 +5,7 @@
      onto every other MacBook (wrong connector name -> profile never matched ->
      wallpaper/scaling silently wrong). With no Default profile, xfce4-display
      auto-configures each connected monitor at its native mode. Per-machine
-     tweaks belong in ~/.config/devos/display.sh, not a burned-in profile. -->
+     tweaks belong in ~/.config/scionux/display.sh, not a burned-in profile. -->
 <channel name="displays" version="1.0">
   <property name="Notify" type="int" value="3"/>
   <property name="IdentityPopups" type="bool" value="false"/>

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Build DevOS AUR packages into a local pacman repo. Fully idempotent.
+# Build Scionux AUR packages into a local pacman repo. Fully idempotent.
 #
 #   Usage: tools/build-aur-repo.sh [REPO_DIR] [--force]
 #
 #   Reads : aur-build-list.txt (one pkg per line, '#' comments) IN ORDER — so the
 #           priority block at the top builds first: brave-bin, xfdashboard,
 #           libinput-gestures, ttf-* fonts, shell/terminal tools, then the rest.
-#   Writes: $REPO_DIR/devos-local.db.tar.zst  (+ the *.pkg.tar.zst files)
+#   Writes: $REPO_DIR/sxn-local.db.tar.zst  (+ the *.pkg.tar.zst files)
 #           $REPO_DIR/build-success.log   $REPO_DIR/build-failed.log
-#           $REPO_DIR/devos-aur-built.txt (names — append to packages.x86_64)
+#           $REPO_DIR/sxn-aur-built.txt (names — append to packages.x86_64)
 #   Needs : base-devel + git; run as a NORMAL user with sudo rights.
 #
 #   Idempotent: a package already present in the repo is skipped (use --force to
@@ -20,17 +20,17 @@
 #   is printed at the end as the easy alternative.
 set -uo pipefail
 
-REPO_NAME="devos-local"
+REPO_NAME="sxn-local"
 FORCE=0; ARGS=()
 for a in "$@"; do [[ "$a" == --force ]] && FORCE=1 || ARGS+=("$a"); done
-REPO_DIR="${ARGS[0]:-$HOME/devos-local}"
+REPO_DIR="${ARGS[0]:-$HOME/sxn-local}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)"
 LIST="$ROOT/aur-build-list.txt"
 echo "[build-aur-repo] list: $LIST"
 SRC="$REPO_DIR/.src"
 SUCCESS_LOG="$REPO_DIR/build-success.log"
 FAIL_LOG="$REPO_DIR/build-failed.log"
-BUILT="$REPO_DIR/devos-aur-built.txt"
+BUILT="$REPO_DIR/sxn-aur-built.txt"
 
 [[ $EUID -ne 0 ]] || { echo "Run as a normal user (makepkg refuses root)."; exit 1; }
 command -v makepkg >/dev/null || { echo "Install base-devel first."; exit 1; }
@@ -48,14 +48,14 @@ ts() { date '+%Y-%m-%d %H:%M:%S'; }
 # .pkg.tar.zst into $REPO_DIR with ":" → "_" so the exFAT repo accepts it.
 # repo-add reads the real version from PKGINFO inside the package, not
 # from the filename, so pacman semantics are preserved.
-BUILDDIR_BASE="/var/tmp/devos-makepkg"
-PKGDEST_BASE="/var/tmp/devos-makepkg-pkgs"
+BUILDDIR_BASE="/var/tmp/sxn-makepkg"
+PKGDEST_BASE="/var/tmp/sxn-makepkg-pkgs"
 # SRCDEST must be SEPARATE from BUILDDIR: makepkg caches a 'name::git+...' source
 # at $SRCDEST/<name>, and its per-package build dir is $BUILDDIR/<pkgbase>. When a
 # PKGBUILD names its git checkout after the package (e.g. facetimehd-dkms uses
 # source=("$pkgname"::git+...)), those two paths collide if SRCDEST==BUILDDIR →
 # makepkg aborts with "... is not a clone of <url>". Keep them apart.
-SRCDEST_BASE="/var/tmp/devos-makepkg-src"
+SRCDEST_BASE="/var/tmp/sxn-makepkg-src"
 mkdir -p "$BUILDDIR_BASE" "$PKGDEST_BASE" "$SRCDEST_BASE"
 
 ok=0; skip=0; failc=0
@@ -135,7 +135,7 @@ echo "success: $SUCCESS_LOG    failures: $FAIL_LOG"
 cat <<EOF
 
 Next:
-  1) Enable the repo in devos/pacman.conf (above [core]):
+  1) Enable the repo in scionux/pacman.conf (above [core]):
        [${REPO_NAME}]
        SigLevel = Optional TrustAll
        Server = file://${REPO_DIR}
