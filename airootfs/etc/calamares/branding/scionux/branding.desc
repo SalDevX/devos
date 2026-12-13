@@ -17,7 +17,7 @@ strings:
     releaseNotesUrl:     https://github.com/SalDevX/scionux/releases
 
 images:
-    productLogo:         "logo.png"
+    productLogo:         "sidebar.png"
     productIcon:         "logo.png"
     productWelcome:      "welcome.png"
 
@@ -26,9 +26,9 @@ slideshowAPI:            2
 
 # Calamares reads these names, capitalised (libcalamaresui's strings). Until
 # 2026-12-13 they were written sidebarText, sidebarTextSelect and so on, which it
-# ignores, so the sidebar showed its defaults. The current step is the logo's orange.
+# ignores, so the sidebar showed its defaults. The current step is the logo's blue.
 style:
     SidebarBackground:        "#1a1a1a"
     SidebarText:              "#f0f0f0"
-    SidebarTextCurrent:       "#ee5d22"
+    SidebarTextCurrent:       "#1793d1"
     SidebarBackgroundCurrent: "#242427"

@@ -19,4 +19,9 @@ for key in /automount-drives/enabled /automount-media/enabled \
     xfconf-query -c thunar-volman -p "$key" -n -t bool -s false 2>/dev/null || true
 done
 
+# The installer runs dark whatever the session's theme, as its sidebar and
+# artwork are drawn for a dark window. Qt takes its colours from the GTK theme
+# (the gtk3 platform theme), and GTK_THEME wins over the session's setting.
+export GTK_THEME=WhiteSur-Dark-solid
+
 exec sudo -nE /usr/bin/calamares "$@"

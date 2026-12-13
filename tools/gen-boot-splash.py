@@ -6,7 +6,7 @@ Produces:
   * syslinux/splash.png   640x480  — BIOS boot menu background (vesamenu.c32)
   * grub/background.png   1920x1080 — UEFI GRUB menu background (when wired up)
 
-Both carry the mark (SXN with the orange wedge), drawn from brand/mark.svg at
+Both carry the mark (SXN with the blue wedge), drawn from brand/mark.svg at
 each background's own size, on the #111111 background (the same
 SetBackgroundTopColor the Plymouth script uses). Re-run after changing the
 logo. Needs rsvg-convert (librsvg) and Pillow; no network.

@@ -3,7 +3,7 @@
 """Generate the Scionux Plymouth boot-splash assets (Pillow only, no network).
 
 Produces, into airootfs/usr/share/plymouth/themes/scionux/:
-  * sxn-logo.png       — the Scionux mark (SXN with the orange wedge), drawn from
+  * sxn-logo.png       — the Scionux mark (SXN with the blue wedge), drawn from
                            brand/mark.svg with rsvg-convert. A picture, so the
                            splash needs NO font in the initramfs (fc-match finds
                            none in early boot -> Image.Text draws nothing -> black

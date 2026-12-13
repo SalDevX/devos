@@ -1,6 +1,6 @@
 // Scionux Plymouth Theme v3
 // Dark background · the Scionux mark · macOS-style rounded pill progress bar.
-// Title: sxn-logo.png — the mark (SXN with the orange wedge), a picture, so the splash has
+// Title: sxn-logo.png — the mark (SXN with the blue wedge), a picture, so the splash has
 //        NO early-boot font dependency (Image.Text + fc-match repeatedly rendered
 //        nothing in the initramfs → black screen). Regenerate the logo + bar PNGs
 //        with tools/gen-plymouth-assets.py (then gen-boot-splash.py for the menus).
