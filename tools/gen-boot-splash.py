@@ -6,52 +6,36 @@ Produces:
   * syslinux/splash.png   640x480  — BIOS boot menu background (vesamenu.c32)
   * grub/background.png   1920x1080 — UEFI GRUB menu background (when wired up)
 
-Both reuse the same brand as the Plymouth theme: the pre-rendered Scionux wordmark
-(sxn-logo.png) on the #111111 background (the same SetBackgroundTopColor the
-Plymouth script uses). Re-run after changing the logo. Pillow only — no network,
-no API cost.
+Both carry the mark (SXN with the orange wedge), drawn from brand/mark.svg at
+each background's own size, on the #111111 background (the same
+SetBackgroundTopColor the Plymouth script uses). Re-run after changing the
+logo. Needs rsvg-convert (librsvg) and Pillow; no network.
 
 Usage:  python3 tools/gen-boot-splash.py
 """
+import io
 import os
+import subprocess
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # scionux/
-THEME = os.path.join(ROOT, "airootfs/usr/share/plymouth/themes/scionux")
-LOGO = os.path.join(THEME, "sxn-logo.png")
-FONT = os.path.join(THEME, "Geist-Light.ttf")
+MARK = os.path.join(ROOT, "brand/mark.svg")
 
 BG = (17, 17, 17)  # #111111 — matches Plymouth SetBackgroundTopColor(0.067,...)
-FG = (255, 255, 255)
 
 
-def _wordmark(target_width):
-    """Return an RGBA wordmark scaled so its width == target_width.
-
-    Prefers the pre-rendered sxn-logo.png (no font dependency); falls back to
-    rendering "Scionux" with Geist-Light if the logo is missing."""
-    if os.path.isfile(LOGO):
-        logo = Image.open(LOGO).convert("RGBA")
-        h = round(logo.height * target_width / logo.width)
-        return logo.resize((target_width, h), Image.LANCZOS)
-    # Fallback: render the wordmark from the font.
-    size = round(target_width / 4.2)
-    font = ImageFont.truetype(FONT, size) if os.path.isfile(FONT) \
-        else ImageFont.load_default()
-    tmp = Image.new("RGBA", (target_width, size * 2), (0, 0, 0, 0))
-    d = ImageDraw.Draw(tmp)
-    box = d.textbbox((0, 0), "Scionux", font=font)
-    img = Image.new("RGBA", (box[2] - box[0], box[3] - box[1]), (0, 0, 0, 0))
-    ImageDraw.Draw(img).text((-box[0], -box[1]), "Scionux",
-                             font=font, fill=FG + (230,))
-    return img
+def _mark(height):
+    """The mark as an RGBA image, height px tall."""
+    png = subprocess.run(["rsvg-convert", "-h", str(height), MARK],
+                         check=True, capture_output=True).stdout
+    return Image.open(io.BytesIO(png)).convert("RGBA")
 
 
-def _compose(w, h, logo_w, logo_y_frac, out):
-    """Dark canvas with the wordmark centered horizontally at logo_y_frac."""
+def _compose(w, h, logo_h, logo_y_frac, out):
+    """Dark canvas with the mark, logo_h tall, centred across at logo_y_frac."""
     canvas = Image.new("RGBA", (w, h), BG + (255,))
-    mark = _wordmark(logo_w)
+    mark = _mark(logo_h)
     x = (w - mark.width) // 2
     y = round(h * logo_y_frac)
     canvas.alpha_composite(mark, (x, y))
@@ -61,10 +45,10 @@ def _compose(w, h, logo_w, logo_y_frac, out):
 
 
 def main():
-    # BIOS: wordmark in the upper third so the vesamenu box (VSHIFT) sits below.
-    _compose(640, 480, 360, 0.12, os.path.join(ROOT, "syslinux/splash.png"))
-    # UEFI/GRUB: larger wordmark, upper third, full-HD canvas.
-    _compose(1920, 1080, 760, 0.18, os.path.join(ROOT, "grub/background.png"))
+    # BIOS: the mark in the upper third so the vesamenu box (VSHIFT) sits below.
+    _compose(640, 480, 64, 0.12, os.path.join(ROOT, "syslinux/splash.png"))
+    # UEFI/GRUB: a larger mark, upper third, full-HD canvas.
+    _compose(1920, 1080, 120, 0.18, os.path.join(ROOT, "grub/background.png"))
 
 
 if __name__ == "__main__":

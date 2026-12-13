@@ -3,10 +3,11 @@
 """Generate the Scionux Plymouth boot-splash assets (Pillow only, no network).
 
 Produces, into airootfs/usr/share/plymouth/themes/scionux/:
-  * sxn-logo.png       — the "Scionux" wordmark (Geist-Light), pre-rendered so the
+  * sxn-logo.png       — the Scionux mark (SXN with the orange wedge), drawn from
+                           brand/mark.svg with rsvg-convert. A picture, so the
                            splash needs NO font in the initramfs (fc-match finds
                            none in early boot -> Image.Text draws nothing -> black
-                           screen). Lowercase 'd', uppercase 'OS'.
+                           screen).
   * bar_track_cap_l/r.png / bar_track_mid.png — pill progress-bar track (gray)
   * bar_fill_cap_l/r.png  / bar_fill_mid.png  — pill progress-bar fill  (near-white)
 
@@ -17,18 +18,21 @@ the semi-transparent track. Re-run after changing the wordmark
 or BAR_H, then run gen-boot-splash.py to propagate the logo to the BIOS/GRUB
 menu backgrounds.
 
+Needs rsvg-convert (librsvg) for the mark; the rest is Pillow.
+
 Usage:  python3 tools/gen-plymouth-assets.py
 """
 import os
+import subprocess
 
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # scionux/
 THEME = os.path.join(ROOT, "airootfs/usr/share/plymouth/themes/scionux")
-FONT = os.path.join(THEME, "Geist-Light.ttf")
+FONT = os.path.join(THEME, "Geist-Light.ttf")   # the passphrase prompt's
+MARK = os.path.join(ROOT, "brand/mark.svg")
 
-WORDMARK = "Scionux"
-LOGO_PT = 56         # final wordmark size in px (smaller than the old ~83px mark)
+LOGO_H = 48          # the mark's height in px
 SS = 6               # supersample factor for crisp anti-aliasing
 
 BAR_H = 8            # pill height (px) — scionux.script bar_h MUST match this
@@ -53,12 +57,10 @@ def _save(img, name):
 
 
 def gen_logo():
-    font = ImageFont.truetype(FONT, LOGO_PT * SS)
-    box = ImageDraw.Draw(Image.new("RGBA", (10, 10))).textbbox((0, 0), WORDMARK, font=font)
-    w, h = box[2] - box[0], box[3] - box[1]
-    big = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(big).text((-box[0], -box[1]), WORDMARK, font=font, fill=(255, 255, 255, 235))
-    _save(big.resize((max(1, w // SS), max(1, h // SS)), Image.LANCZOS), "sxn-logo.png")
+    out = os.path.join(THEME, "sxn-logo.png")
+    subprocess.run(["rsvg-convert", "-h", str(LOGO_H), MARK, "-o", out], check=True)
+    img = Image.open(out)
+    print("wrote", os.path.relpath(out, ROOT), f"{img.width}x{img.height}")
 
 
 def _caps(alpha):
