@@ -2,12 +2,17 @@
  *
  * Scionux Calamares view module: scionuxnetwork — page UI
  *
- * "Connect before you install." Detects a wired link, lists Wi-Fi networks
- * (refreshed by the backend every few seconds), and connects via nmcli. Skip is
- * always available and never blocks. The backend object is exposed as `config`.
+ * "Connect before you install", and only if you want to: Scionux installs
+ * offline and Next always works (Config::isComplete), so the page has no Skip.
+ * A network joined here is copied to the installed system (networkcfg). The
+ * backend object is exposed as `config`.
  *
- * Palette mirrors branding/scionux/branding.desc exactly:
- *   background #1a1a1a · text #f0f0f0 · accent #1793d1
+ * One card under the heading, in one of four views: the Wi-Fi list, joining a
+ * network, online, and no Wi-Fi. Joining is its own view, not a row of the
+ * list, because the backend sends the list again every few seconds and the
+ * rows are rebuilt each time: a password field in one would lose what was
+ * typed. Colours are the window's (the installer's GTK theme, through Qt), so
+ * the page sits on it like the other pages; the accent is the logo's blue.
  */
 import QtQuick
 import QtQuick.Controls
@@ -15,263 +20,446 @@ import QtQuick.Layouts
 
 Rectangle {
     id: root
-    color: "#1a1a1a"
+    color: pal.window
 
-    // Scionux palette + a few derived shades used only on this page.
-    readonly property color cText:   "#f0f0f0"
-    readonly property color cMuted:  "#9aa0a6"
+    SystemPalette { id: pal; colorGroup: SystemPalette.Active }
+
+    readonly property color cText: pal.windowText
+    readonly property color cMuted: Qt.rgba(cText.r, cText.g, cText.b, 0.62)
+    readonly property color cLine: Qt.rgba(cText.r, cText.g, cText.b, 0.09)
+    readonly property color cFill: Qt.rgba(cText.r, cText.g, cText.b, 0.045)
     readonly property color cAccent: "#1793d1"
-    readonly property color cSurface:"#242424"
-    readonly property color cBorder: "#3a3a3a"
-    readonly property color cGood:   "#3fb950"
-    readonly property color cBad:    "#f85149"
-    readonly property color cWarn:   "#d29922"
+    readonly property color cGood: "#3fb950"
+    readonly property color cBad: "#f0645c"
+    readonly property real baseSize: Qt.application.font.pointSize
 
-    // Selection state for the inline connect panel.
-    property string selectedSsid: ""
-    property bool   selectedSecured: false
+    // The network being joined (empty: the list), and whether Join was pressed
+    // for it, so an error from an earlier network isn't shown under this one.
+    property string joining: ""
+    property bool joiningSecured: false
+    property bool attempted: false
 
-    function selectNetwork(ssid, secured) {
-        root.selectedSsid = ssid
-        root.selectedSecured = secured
-        pwField.text = ""
-        pwField.forceActiveFocus()
+    readonly property string view: config.online ? "online"
+                                  : config.unavailable ? "none"
+                                  : joining.length > 0 ? "join" : "list"
+
+    function join(ssid, secured) {
+        joining = ssid
+        joiningSecured = secured
+        attempted = false
+        pw.text = ""
+        if (secured)
+            pw.forceActiveFocus()
+        else
+            tryJoin()
+    }
+    function tryJoin() {
+        attempted = true
+        config.connectToWifi(joining, joiningSecured ? pw.text : "")
     }
 
-    // Wrong password / failure: clear the field so the user can retry cleanly.
     Connections {
         target: config
         function onStateChanged() {
-            if (config.failed)
-                pwField.text = ""
+            if (config.failed && root.joiningSecured) {
+                pw.text = ""
+                pw.forceActiveFocus()
+            }
         }
     }
 
+    // ---- Pieces --------------------------------------------------------------
+
+    component LinkButton: AbstractButton {
+        id: link
+        implicitWidth: linkLabel.implicitWidth + 16
+        implicitHeight: 28
+        contentItem: Label {
+            id: linkLabel
+            text: link.text
+            color: link.enabled ? root.cAccent : root.cMuted
+            font.underline: link.hovered && link.enabled
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
+        background: Item {}
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
+    }
+
+    component PrimaryButton: AbstractButton {
+        id: primary
+        implicitWidth: Math.max(96, primaryLabel.implicitWidth + 36)
+        implicitHeight: 34
+        contentItem: Label {
+            id: primaryLabel
+            text: primary.text
+            color: primary.enabled ? "#ffffff" : root.cMuted
+            font.bold: true
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
+        background: Rectangle {
+            radius: 6
+            color: !primary.enabled ? root.cFill
+                   : primary.down ? Qt.darker(root.cAccent, 1.2)
+                   : primary.hovered ? Qt.lighter(root.cAccent, 1.12) : root.cAccent
+        }
+    }
+
+    component SignalBars: Row {
+        id: signalBars
+        property int strength: 0
+        readonly property int bars: strength >= 80 ? 4 : strength >= 55 ? 3
+                                    : strength >= 30 ? 2 : strength > 0 ? 1 : 0
+        spacing: 2
+        Repeater {
+            model: 4
+            Rectangle {
+                width: 3
+                height: 4 + index * 3
+                radius: 1
+                anchors.bottom: parent.bottom
+                color: index < signalBars.bars ? root.cAccent
+                       : Qt.rgba(root.cText.r, root.cText.g, root.cText.b, 0.18)
+            }
+        }
+    }
+
+    component Lock: Item {
+        implicitWidth: 10
+        implicitHeight: 12
+        Rectangle {
+            x: 2; y: 0; width: 6; height: 9; radius: 3
+            color: "transparent"
+            border.width: 1.5
+            border.color: root.cMuted
+        }
+        Rectangle { x: 0; y: 5; width: 10; height: 7; radius: 1.5; color: root.cMuted }
+    }
+
+    component Separator: Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: 1
+        color: root.cLine
+    }
+
+    // ---- The page --------------------------------------------------------------
+
     ColumnLayout {
         anchors.centerIn: parent
-        width: Math.min(parent.width - 80, 640)
-        spacing: 18
+        width: Math.min(parent.width - 96, 560)
+        spacing: 0
 
-        // ---- Header ---------------------------------------------------------
         Label {
-            text: qsTr("Connect to a network")
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            text: qsTr("Connect to the internet")
             color: root.cText
-            font.pixelSize: 26
+            font.pointSize: root.baseSize * 2
             font.bold: true
-            Layout.fillWidth: true
         }
         Label {
-            text: qsTr("Get online before installing so Scionux can fetch updates and mirrors. "
-                       + "Already on a wired connection? You're set — just continue.")
-            color: root.cMuted
-            font.pixelSize: 14
+            Layout.fillWidth: true
+            Layout.topMargin: 10
+            horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            Layout.fillWidth: true
+            text: qsTr("Optional: Scionux installs offline. A network joined here carries over.")
+            color: root.cMuted
         }
 
-        // ---- Status banner --------------------------------------------------
         Rectangle {
             Layout.fillWidth: true
-            radius: 8
-            visible: bannerText.text.length > 0
-            color: root.cSurface
+            Layout.topMargin: 28
+            Layout.preferredHeight: 300
+            radius: 10
+            color: root.cFill
             border.width: 1
-            border.color: config.online ? root.cGood
-                          : config.failed ? root.cBad
-                          : config.unavailable ? root.cWarn
-                          : root.cBorder
-            implicitHeight: bannerRow.implicitHeight + 24
-
-            RowLayout {
-                id: bannerRow
-                anchors.fill: parent
-                anchors.margins: 12
-                spacing: 12
-
-                BusyIndicator {
-                    running: config.connecting
-                    visible: config.connecting
-                    implicitWidth: 22; implicitHeight: 22
-                }
-                Rectangle {
-                    visible: !config.connecting
-                    width: 22; height: 22; radius: 11
-                    color: config.online ? root.cGood
-                           : config.failed ? root.cBad
-                           : config.unavailable ? root.cWarn : root.cAccent
-                    Label {
-                        anchors.centerIn: parent
-                        text: config.online ? "✓" : config.failed ? "✕" : "ℹ"
-                        color: "#ffffff"; font.pixelSize: 14; font.bold: true
-                    }
-                }
-                Label {
-                    id: bannerText
-                    Layout.fillWidth: true
-                    text: config.online && config.ethernetConnected ? qsTr("Wired connection active — you're online.")
-                          : config.statusMessage
-                    color: root.cText
-                    font.pixelSize: 14
-                    wrapMode: Text.WordWrap
-                }
-            }
-        }
-
-        // ---- Wi-Fi list (hidden once we're online) --------------------------
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 280
-            visible: !config.online && !config.unavailable
-            radius: 8
-            color: root.cSurface
-            border.width: 1
-            border.color: root.cBorder
+            border.color: root.cLine
             clip: true
 
-            ListView {
-                id: list
+            // -- The list ------------------------------------------------------
+            ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 6
-                model: config.networks
-                spacing: 2
-                ScrollBar.vertical: ScrollBar {}
+                spacing: 0
+                visible: root.view === "list"
 
-                delegate: ItemDelegate {
-                    id: netDelegate
-                    width: list.width
-                    height: 48
-                    // Hoist signal strength so the bars Repeater (whose own
-                    // modelData is its 0–3 index) can still read it.
-                    property int netSignal: modelData.signal
-                    highlighted: modelData.ssid === root.selectedSsid
-                    onClicked: {
-                        if (modelData.secured)
-                            root.selectNetwork(modelData.ssid, true)
-                        else {
-                            root.selectNetwork(modelData.ssid, false)
-                            config.connectToWifi(modelData.ssid, "")
-                        }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 42
+                    Layout.leftMargin: 18
+                    Layout.rightMargin: 8
+                    spacing: 8
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("WI-FI NETWORKS")
+                        color: root.cMuted
+                        font.pointSize: root.baseSize * 0.82
+                        font.bold: true
+                        font.letterSpacing: 1.2
                     }
-
-                    background: Rectangle {
-                        radius: 6
-                        color: netDelegate.highlighted ? Qt.rgba(0.09, 0.58, 0.82, 0.18)
-                               : netDelegate.hovered ? "#2c2c2c" : "transparent"
+                    BusyIndicator {
+                        running: config.busy
+                        visible: config.busy
+                        implicitWidth: 18
+                        implicitHeight: 18
                     }
+                    LinkButton {
+                        text: qsTr("Rescan")
+                        enabled: !config.busy
+                        onClicked: config.refresh()
+                    }
+                }
+                Separator {}
 
-                    contentItem: RowLayout {
-                        spacing: 12
+                ListView {
+                    id: list
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    model: config.networks
+                    boundsBehavior: Flickable.StopAtBounds
+                    ScrollBar.vertical: ScrollBar {}
 
-                        Label {
-                            Layout.fillWidth: true
-                            text: modelData.ssid
-                            color: root.cText
-                            font.pixelSize: 15
-                            elide: Text.ElideRight
+                    delegate: ItemDelegate {
+                        id: row
+                        width: list.width
+                        height: 46
+                        leftPadding: 18
+                        rightPadding: 18
+                        property int strength: modelData.signal
+                        onClicked: root.join(modelData.ssid, modelData.secured)
+
+                        background: Rectangle {
+                            color: row.down ? root.cLine : row.hovered ? root.cFill : "transparent"
                         }
-
-                        // Security badge
-                        Label {
-                            text: modelData.security
-                            color: modelData.secured ? root.cMuted : root.cGood
-                            font.pixelSize: 12
-                        }
-                        // Lock glyph for secured networks
-                        Label {
-                            text: modelData.secured ? "🔒" : ""
-                            font.pixelSize: 12
-                        }
-
-                        // Signal strength bars (0–4 from SIGNAL 0–100)
-                        Row {
-                            spacing: 2
-                            Layout.alignment: Qt.AlignVCenter
-                            Repeater {
-                                model: 4
-                                Rectangle {
-                                    width: 4
-                                    height: 6 + index * 4
-                                    radius: 1
-                                    anchors.bottom: parent.bottom
-                                    property int bars: netDelegate.netSignal >= 80 ? 4
-                                                       : netDelegate.netSignal >= 55 ? 3
-                                                       : netDelegate.netSignal >= 30 ? 2
-                                                       : netDelegate.netSignal > 0 ? 1 : 0
-                                    color: index < bars ? root.cAccent : root.cBorder
-                                }
+                        contentItem: RowLayout {
+                            spacing: 14
+                            SignalBars {
+                                strength: row.strength
+                                Layout.alignment: Qt.AlignVCenter
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: modelData.ssid
+                                color: root.cText
+                                elide: Text.ElideRight
+                            }
+                            Label {
+                                text: modelData.secured ? modelData.security : qsTr("Open")
+                                color: root.cMuted
+                                font.pointSize: root.baseSize * 0.86
+                            }
+                            Lock {
+                                visible: modelData.secured
+                                Layout.alignment: Qt.AlignVCenter
                             }
                         }
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            anchors.leftMargin: 18
+                            height: 1
+                            color: root.cLine
+                            visible: index < list.count - 1
+                        }
+                    }
+
+                    ColumnLayout {
+                        anchors.centerIn: parent
+                        visible: list.count === 0
+                        spacing: 10
+                        BusyIndicator {
+                            Layout.alignment: Qt.AlignHCenter
+                            running: config.busy
+                            visible: config.busy
+                        }
+                        Label {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: config.busy ? qsTr("Looking for networks…")
+                                              : qsTr("No Wi-Fi networks in range.")
+                            color: root.cMuted
+                        }
                     }
                 }
+            }
 
-                // Empty / scanning hint
+            // -- Joining one ---------------------------------------------------
+            ColumnLayout {
+                anchors.fill: parent
+                spacing: 0
+                visible: root.view === "join"
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 42
+                    Layout.leftMargin: 8
+                    Layout.rightMargin: 18
+                    LinkButton {
+                        text: qsTr("‹  All networks")
+                        enabled: !config.connecting
+                        onClicked: root.joining = ""
+                    }
+                    Item { Layout.fillWidth: true }
+                }
+                Separator {}
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.margins: 24
+                    spacing: 12
+
+                    Label {
+                        Layout.fillWidth: true
+                        text: root.joining
+                        color: root.cText
+                        font.pointSize: root.baseSize * 1.4
+                        font.bold: true
+                        elide: Text.ElideRight
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: root.joiningSecured ? qsTr("Enter the network's password.")
+                                                  : qsTr("An open network: no password needed.")
+                        color: root.cMuted
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.topMargin: 4
+                        visible: root.joiningSecured
+                        spacing: 8
+                        TextField {
+                            id: pw
+                            Layout.fillWidth: true
+                            implicitHeight: 36
+                            leftPadding: 12
+                            placeholderText: qsTr("Password")
+                            placeholderTextColor: root.cMuted
+                            color: root.cText
+                            selectionColor: root.cAccent
+                            echoMode: reveal.checked ? TextInput.Normal : TextInput.Password
+                            enabled: !config.connecting
+                            onAccepted: if (text.length > 0) root.tryJoin()
+                            background: Rectangle {
+                                radius: 6
+                                color: Qt.rgba(0, 0, 0, 0.22)
+                                border.width: 1
+                                border.color: pw.activeFocus ? root.cAccent
+                                              : Qt.rgba(root.cText.r, root.cText.g, root.cText.b, 0.16)
+                            }
+                        }
+                        LinkButton {
+                            id: reveal
+                            checkable: true
+                            text: checked ? qsTr("Hide") : qsTr("Show")
+                        }
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        visible: root.attempted && (config.failed || config.connecting)
+                        text: config.statusMessage
+                        color: config.failed ? root.cBad : root.cMuted
+                        wrapMode: Text.WordWrap
+                    }
+                    Item { Layout.fillHeight: true }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 12
+                        Item { Layout.fillWidth: true }
+                        BusyIndicator {
+                            running: config.connecting
+                            visible: config.connecting
+                            implicitWidth: 24
+                            implicitHeight: 24
+                        }
+                        PrimaryButton {
+                            text: root.attempted && config.failed && !root.joiningSecured
+                                  ? qsTr("Try again") : qsTr("Join")
+                            enabled: !config.connecting && (!root.joiningSecured || pw.text.length > 0)
+                            onClicked: root.tryJoin()
+                        }
+                    }
+                }
+            }
+
+            // -- Online --------------------------------------------------------
+            ColumnLayout {
+                anchors.centerIn: parent
+                width: parent.width - 48
+                spacing: 10
+                visible: root.view === "online"
+
+                Rectangle {
+                    Layout.alignment: Qt.AlignHCenter
+                    width: 48
+                    height: 48
+                    radius: 24
+                    color: Qt.rgba(root.cGood.r, root.cGood.g, root.cGood.b, 0.16)
+                    Canvas {
+                        anchors.fill: parent
+                        onPaint: {
+                            const c = getContext("2d")
+                            c.reset()
+                            c.strokeStyle = root.cGood
+                            c.lineWidth = 3
+                            c.lineCap = "round"
+                            c.lineJoin = "round"
+                            c.beginPath()
+                            c.moveTo(15, 25)
+                            c.lineTo(21.5, 31)
+                            c.lineTo(33, 18)
+                            c.stroke()
+                        }
+                    }
+                }
                 Label {
-                    anchors.centerIn: parent
-                    visible: list.count === 0
-                    text: config.busy ? qsTr("Scanning for networks…") : qsTr("No Wi-Fi networks found.")
+                    Layout.fillWidth: true
+                    Layout.topMargin: 6
+                    horizontalAlignment: Text.AlignHCenter
+                    text: config.ethernetConnected ? qsTr("Wired connection")
+                          : qsTr("Connected to “%1”").arg(root.joining)
+                    color: root.cText
+                    font.pointSize: root.baseSize * 1.3
+                    font.bold: true
+                    elide: Text.ElideRight
+                }
+                Label {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    text: qsTr("You're online. Press Next to go on.")
                     color: root.cMuted
-                    font.pixelSize: 14
                 }
             }
-        }
 
-        // ---- Inline connect panel (secured selection) -----------------------
-        RowLayout {
-            Layout.fillWidth: true
-            visible: !config.online && root.selectedSsid.length > 0 && root.selectedSecured
-            spacing: 10
+            // -- No Wi-Fi ------------------------------------------------------
+            ColumnLayout {
+                anchors.centerIn: parent
+                width: parent.width - 64
+                spacing: 8
+                visible: root.view === "none"
 
-            TextField {
-                id: pwField
-                Layout.fillWidth: true
-                placeholderText: qsTr("Password for “%1”").arg(root.selectedSsid)
-                echoMode: showPw.checked ? TextInput.Normal : TextInput.Password
-                color: root.cText
-                enabled: !config.connecting
-                onAccepted: config.connectToWifi(root.selectedSsid, pwField.text)
-                background: Rectangle {
-                    radius: 6
-                    color: "#1a1a1a"
-                    border.width: 1
-                    border.color: pwField.activeFocus ? root.cAccent : root.cBorder
+                Label {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    text: qsTr("No Wi-Fi here")
+                    color: root.cText
+                    font.pointSize: root.baseSize * 1.3
+                    font.bold: true
                 }
-            }
-            CheckBox {
-                id: showPw
-                text: qsTr("Show")
-                contentItem: Label {
-                    text: showPw.text; color: root.cMuted; font.pixelSize: 13
-                    leftPadding: showPw.indicator.width + 4
-                    verticalAlignment: Text.AlignVCenter
+                Label {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    text: config.statusMessage + " " + qsTr("Press Next to install offline.")
+                    color: root.cMuted
                 }
-            }
-            Button {
-                text: qsTr("Connect")
-                enabled: !config.connecting && pwField.text.length > 0
-                onClicked: config.connectToWifi(root.selectedSsid, pwField.text)
-            }
-        }
-
-        // ---- Action row -----------------------------------------------------
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.topMargin: 4
-            spacing: 10
-
-            // Skip: ALWAYS present, ALWAYS enabled. Offline / wired installs must
-            // never be blocked here. (Selecting Skip enables Calamares' Next.)
-            Button {
-                text: qsTr("Skip")
-                enabled: true
-                onClicked: config.skip()
-            }
-
-            Item { Layout.fillWidth: true }
-
-            Button {
-                text: qsTr("Rescan")
-                enabled: !config.busy && !config.unavailable
-                onClicked: config.refresh()
+                LinkButton {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.topMargin: 6
+                    text: qsTr("Try again")
+                    onClicked: config.refresh()
+                }
             }
         }
     }

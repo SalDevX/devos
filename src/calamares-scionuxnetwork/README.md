@@ -2,8 +2,15 @@
 
 A C++/QML Calamares **view module** that is the **first page** of the Scionux
 installer. It detects a wired link, lists Wi-Fi networks (auto-refreshed), and
-connects via `nmcli` — and is deliberately impossible to get stuck on: a **Skip**
-button is always present and always enabled.
+connects via `nmcli` — and is deliberately impossible to get stuck on: Next
+always works (`Config::isComplete()` is always true; Scionux installs offline),
+so the page has no Skip button of its own.
+
+Look at it without rebuilding: `tools/preview-installer` runs the last build's
+installer with this QML (loaded from the branding folder, `qmlSearch: both`)
+and an invented NetworkManager (`SXN_NETDEMO`: wifi, wired, empty, off; the
+password "wrong" fails). The ISO gets a changed page only when Calamares is
+rebuilt, since the shipped copy is the one in the `.qrc`.
 
 ## Why C++/QML and not Python
 
@@ -21,7 +28,7 @@ tree and rebuilds Calamares from source.
 |------|------|
 | `Config.h` / `Config.cpp` | Backend: `nmcli` via `QProcess`, Wi-Fi list, connection state. Exposed to QML as `config`. |
 | `SxnNetworkViewStep.{h,cpp}` | `Calamares::QmlViewStep` subclass. No install jobs; `getConfig()` exposes `Config`. |
-| `scionuxnetwork.qml` | The page UI (Qt6 QtQuick). Scionux palette. |
+| `scionuxnetwork.qml` | The page UI (Qt6 QtQuick): a heading and one card, in the window's colours (`SystemPalette`) with the logo's blue. |
 | `scionuxnetwork.qrc` | Bundles `scionuxnetwork.qml` at `:/scionuxnetwork.qml`. |
 | `CMakeLists.txt` | `calamares_add_plugin(... TYPE viewmodule ...)`. **No** `NO_CONFIG` — that would stamp `noconfig: true` into `module.desc` and make Calamares skip the runtime `.conf` (see comment in the file). |
 
@@ -41,14 +48,18 @@ The runtime config is **not** here — it ships in the airootfs at
 
 ## Behaviour
 
-- **Wired detected** → green "you're online", Next enabled immediately.
-- **Wi-Fi** → list with SSID, signal bars, security (WPA2/WPA3/Open); secured
-  networks reveal a password field; Connect runs `nmcli device wifi connect`.
-  Refreshes every `refreshIntervalMs` (default 5 s).
-- **Skip** → always works, logs a warning to the Calamares log, never blocks.
-- **Errors** — missing `nmcli` → Skip-only; NetworkManager inactive → one
-  `systemctl start` attempt then Skip; wrong password → field cleared, retry;
-  connect exceeding `connectTimeoutMs` (default 15 s) → timeout, retry or skip.
+- **Wired detected** → the card says "Wired connection, you're online".
+- **Wi-Fi** → the card lists SSID, signal bars, security (WPA2/WPA3/Open), with
+  Rescan. A click opens the join view (outside the list, which the backend
+  replaces every `refreshIntervalMs`, default 5 s, and would take a typed
+  password with it): a password field for a secured network, Join runs
+  `nmcli device wifi connect`; an open network joins at once. Joined, the card
+  says so.
+- **No Wi-Fi** (missing `nmcli`, NetworkManager not running after one
+  `systemctl start`) → the card says so, with Try again; Next installs offline.
+- **Errors** — wrong password → field cleared, the message under it, retry;
+  connect exceeding `connectTimeoutMs` (default 15 s) → timeout, retry.
+  `Config::skip()` is still there, unused by the page.
 
 ## Security notes
 
