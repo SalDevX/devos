@@ -1,0 +1,131 @@
+#!/bin/bash
+# preview-installer [calamares options]: the installer from the last ISO build,
+# with the branding and settings of this profile's working tree, on a nested X
+# server, so its artwork can be looked at without building the ISO again.
+#
+# It runs in a sandbox (bubblewrap) whose root is the build's airootfs, read
+# only, with /etc/calamares from the working tree: no network, no system bus,
+# and no disks (only the sandbox's bare /dev), so it can't change anything.
+# Calamares runs in debug mode (-d), which lets it run without root and step
+# past unmet requirements. The requirements are taken as met (a copy of
+# welcome.conf without its checks, and KPMcore's dummy backend, which invents
+# one disk), so the Welcome page shows its picture as on a machine that
+# passes them. Its look is the live session's: the GTK theme,
+# icons and font its Xfce sets (xsettings.xml in skel), through Qt's gtk3
+# platform theme, as under Xfce (sxn-calamares keeps the environment, sudo -E),
+# and the GTK_THEME that sxn-calamares sets.
+#
+# The network page is the working tree's QML (src/calamares-scionuxnetwork),
+# loaded from the branding folder (qmlSearch: both) in place of the copy built
+# into the installer, and it talks to an invented NetworkManager: nmcli and
+# systemctl are stand-ins that list made-up networks, take two seconds to join
+# one, and fail on the password "wrong".
+#
+# Close the installer and run it again to see a change; the nested X server
+# stays up between runs. Its log: $XDG_RUNTIME_DIR/sxn-installer-preview/
+#   SXN_AIROOTFS  the build's root (default /var/tmp/archiso-work/x86_64/airootfs)
+#   SXN_PREVIEW   the nested display and its size (default :8 1280x800)
+#   SXN_NETDEMO   the network page's start: wifi (default), wired, empty or off
+set -euo pipefail
+profile="$(dirname "$(dirname "$(readlink -f "$0")")")"
+root="${SXN_AIROOTFS:-/var/tmp/archiso-work/x86_64/airootfs}"
+read -r disp size <<<"${SXN_PREVIEW:-:8 1280x800}"
+n="${disp#:}"
+[[ -x $root/usr/bin/calamares ]] || { echo "no ISO build at $root (SXN_AIROOTFS)" >&2; exit 1; }
+
+xs="$profile/airootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
+setting() { grep -o "name=\"$1\" type=\"string\" value=\"[^\"]*\"" "$xs" | sed 's/.*value="//; s/"$//'; }
+theme="$(setting ThemeName)"; icons="$(setting IconThemeName)"; font="$(setting FontName)"
+launcher="$profile/airootfs/usr/local/bin/sxn-calamares"
+gtk="$(sed -n 's/^export GTK_THEME=//p' "$launcher")"
+
+state="${XDG_RUNTIME_DIR:-/tmp}/sxn-installer-preview"
+rm -rf "$state"; mkdir -p "$state/home/.config/gtk-3.0"
+printf '[Settings]\ngtk-theme-name=%s\ngtk-icon-theme-name=%s\ngtk-font-name=%s\n' \
+  "$theme" "$icons" "$font" >"$state/home/.config/gtk-3.0/settings.ini"
+
+# The branding with the network page's QML beside it, and the module told to
+# look there first.
+cp -r "$profile/airootfs/etc/calamares/branding/scionux" "$state/branding"
+cp "$profile/src/calamares-scionuxnetwork/scionuxnetwork.qml" "$state/branding/"
+sed 's/^qmlSearch:.*/qmlSearch: both/' \
+  "$profile/airootfs/etc/calamares/modules/scionuxnetwork.conf" >"$state/scionuxnetwork.conf"
+
+# The invented NetworkManager.
+mkdir -p "$state/bin"
+cat >"$state/bin/nmcli" <<'NMCLI'
+#!/bin/bash
+demo="${SXN_NETDEMO:-wifi}"
+joined=/tmp/sxn-netdemo-joined
+case "$*" in
+  "-t -f RUNNING general") echo running ;;
+  "-t -f DEVICE,TYPE,STATE device status")
+    if [[ $demo == wired ]]; then echo 'enp0s20u1:ethernet:connected'; else echo 'enp0s20u1:ethernet:unavailable'; fi
+    if [[ -e $joined ]]; then echo 'wlan0:wifi:connected'; else echo 'wlan0:wifi:disconnected'; fi ;;
+  "-t -f SSID,SIGNAL,SECURITY device wifi list")
+    [[ $demo == empty ]] && exit 0
+    printf '%s\n' 'Harbour Café:92:WPA2' 'Studio 5G:78:WPA3' 'Linden Guest:64:' 'Apartment 4B:51:WPA1 WPA2' \
+      'Library Free Wi-Fi:38:' 'Printer-Direct:22:WPA2' 'Studio 5G:40:WPA3' ;;
+  "device wifi connect "*)
+    sleep 2
+    if [[ $5 == password && $6 == wrong ]]; then
+      echo 'Error: Connection activation failed: Secrets were required, but not provided.' >&2
+      exit 4
+    fi
+    : >"$joined"
+    echo "Device 'wlan0' successfully activated." ;;
+  *) exit 1 ;;
+esac
+NMCLI
+cat >"$state/bin/systemctl" <<'SYSTEMCTL'
+#!/bin/bash
+if [[ $1 == is-active && $2 == NetworkManager && ${SXN_NETDEMO:-wifi} != off ]]; then
+  echo active
+  exit 0
+fi
+echo inactive
+exit 3
+SYSTEMCTL
+chmod +x "$state/bin/nmcli" "$state/bin/systemctl"
+
+# welcome.conf without its checks: none of them can pass in the sandbox.
+awk '/^    (check|required):/ { print "    " $1 " []"; skip = 1; next }
+  skip && /^        - / { next } { skip = 0; print }' \
+  "$profile/airootfs/etc/calamares/modules/welcome.conf" >"$state/welcome.conf"
+
+# The installer built against a KPMcore the build's root no longer has (it was
+# made with this machine's, which is older): borrow this machine's library and
+# its backend plugins, so the artwork can still be seen. That ISO's installer
+# would not start.
+extra=()
+[[ -z $gtk ]] || extra+=(--setenv GTK_THEME "$gtk")
+need="$(readelf -d "$root/usr/lib/libcalamares.so" | sed -n 's/.*\[\(libkpmcore\.so\.[0-9]*\)\].*/\1/p')"
+if [[ -n $need && ! -e $root/usr/lib/$need ]]; then
+  [[ -e /usr/lib/$need ]] || { echo "the build's calamares needs $need; neither its root nor this machine has it" >&2; exit 1; }
+  echo "warning: the build's calamares needs $need, which the build lacks (that ISO's installer would not start); using this machine's" >&2
+  extra+=(--tmpfs /opt --ro-bind "$(readlink -f "/usr/lib/$need")" "/opt/kpm/lib/$need"
+    --ro-bind /usr/lib/qt6/plugins/kpmcore /opt/kpm/plugins/kpmcore
+    --setenv LD_LIBRARY_PATH /opt/kpm/lib --setenv QT_PLUGIN_PATH /opt/kpm/plugins)
+fi
+
+if [[ ! -S /tmp/.X11-unix/X$n ]]; then
+  setsid -f Xephyr "$disp" -screen "$size" -ac -br -noreset -title "Scionux installer preview" \
+    >"$state/xephyr.log" 2>&1
+  for ((i = 0; i < 50; i++)); do [[ -S /tmp/.X11-unix/X$n ]] && break; sleep 0.1; done
+fi
+
+exec bwrap --ro-bind "$root" / \
+  --ro-bind "$profile/airootfs/etc/calamares" /etc/calamares \
+  --ro-bind "$state/welcome.conf" /etc/calamares/modules/welcome.conf \
+  --ro-bind "$state/branding" /etc/calamares/branding/scionux \
+  --ro-bind "$state/scionuxnetwork.conf" /etc/calamares/modules/scionuxnetwork.conf \
+  --ro-bind "$state/bin/nmcli" /usr/bin/nmcli --ro-bind "$state/bin/systemctl" /usr/bin/systemctl \
+  --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run \
+  --dir /tmp/.X11-unix --ro-bind "/tmp/.X11-unix/X$n" "/tmp/.X11-unix/X$n" \
+  --tmpfs /home --bind "$state/home" /home/live --chdir /home/live \
+  --unshare-all --new-session --clearenv \
+  --setenv HOME /home/live --setenv PATH /usr/bin --setenv DISPLAY "$disp" \
+  --setenv XDG_RUNTIME_DIR /tmp --setenv XDG_CURRENT_DESKTOP XFCE \
+  --setenv QT_QPA_PLATFORMTHEME gtk3 --setenv LANG en_US.UTF-8 \
+  --setenv KPMCORE_BACKEND pmdummybackendplugin --setenv SXN_NETDEMO "${SXN_NETDEMO:-wifi}" "${extra[@]}" \
+  calamares -d "$@" >"$state/calamares.log" 2>&1
