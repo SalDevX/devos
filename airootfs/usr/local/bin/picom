@@ -1,0 +1,17 @@
+#!/bin/sh
+# picom, for a display without GPU acceleration too. Scionux's own: it comes
+# before /usr/bin on PATH, so the Xfce autostart, the dwm session and anything
+# else that starts picom get it.
+#
+# picom.conf uses the glx backend with vsync, right for a real GPU. Without one
+# (a VM's virtio, bochs, qxl or VMware display, or no DRM driver at all) glx runs
+# on llvmpipe, picom barely redraws, and the desktop looks frozen: windows open
+# but never show. There it uses the xrender backend, without vsync. Options on
+# the command line win over picom.conf.
+for d in /sys/class/drm/card[0-9]*/device/driver; do
+  [ -e "$d" ] || continue
+  case "$(basename "$(readlink -f "$d")")" in
+    i915|xe|amdgpu|radeon|nouveau|nvidia) exec /usr/bin/picom "$@" ;;
+  esac
+done
+exec /usr/bin/picom --backend xrender --no-vsync "$@"
