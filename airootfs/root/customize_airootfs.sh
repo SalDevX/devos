@@ -123,6 +123,20 @@ systemctl enable sxn-firstboot.service >/dev/null 2>&1 || true
 # so remove it here once; the hook re-removes it after later upgrades.
 rm -f /usr/share/wayland-sessions/xfce-wayland.desktop
 
+# The login screen's first pick is Xfce, Scionux's ready-to-use desktop. SDDM
+# 0.21 has no setting for a default session: with no last session in its state
+# it preselects the first one it lists, and it lists Wayland sessions first, so
+# a new install's first login went into dwl (which can't start without a GPU,
+# as in a VM: a black screen). Its state names Xfce as the last session instead;
+# SDDM rewrites it after each login, so the user's own choice sticks after that.
+if [[ ! -f /usr/share/xsessions/xfce.desktop ]]; then
+  echo "customize_airootfs: no Xfce session to make the login's default" >&2
+  exit 1
+fi
+install -d -m 0750 -o sddm -g sddm /var/lib/sddm
+printf '[Last]\nSession=/usr/share/xsessions/xfce.desktop\n' > /var/lib/sddm/state.conf
+chown sddm:sddm /var/lib/sddm/state.conf
+
 # NOTE: SDDM (the macOS greeter) is intentionally NOT enabled on the live ISO.
 # The live boot stays agetty->startx->XFCE (which auto-launches Calamares). The
 # Calamares installer (scionuxsetup / install.sh) enables sddm, sets

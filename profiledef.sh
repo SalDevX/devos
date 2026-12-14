@@ -17,6 +17,10 @@ pacman_conf="pacman.conf"
 airootfs_image_type="squashfs"
 airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '19' '-b' '1M')
 bootstrap_tarball_compression=('zstd' '-c' '-T0' '--auto-threads=logical' '--long')
+# mkarchiso copies airootfs with cp --no-preserve=mode, so a file's execute bit
+# in git is lost: every script run directly (PATH, ExecStart, acpid) needs a line
+# here, or it lands at 644 and fails with "Permission denied", or PATH skips it.
+# /etc/skel's scripts are chmod'ed in customize_airootfs.sh instead.
 file_permissions=(
   ["/etc/shadow"]="0:0:400"
   ["/etc/gshadow"]="0:0:400"
@@ -32,6 +36,12 @@ file_permissions=(
   ["/usr/local/bin/sxn-touchbar-bind"]="0:0:755"
   ["/usr/local/bin/sxn-greeter-tty"]="0:0:755"
   ["/usr/local/bin/sxn-recovery-session"]="0:0:755"
+  ["/usr/local/bin/sxn-firstboot"]="0:0:755"
+  ["/usr/local/sbin/disable-apple-display-audio.sh"]="0:0:755"
+  # acpid runs these directly, and logind leaves the lid to it: at 644 closing
+  # the lid did nothing.
+  ["/etc/acpi/actions/lid.handler.sh"]="0:0:755"
+  ["/etc/acpi/handler.sh"]="0:0:755"
   # Shipped but not enabled: it makes the CPU ignore the board's PROCHOT signal,
   # the fix for a Mac pinned at 800 MHz by a replacement battery or charger.
   ["/usr/local/bin/disable-bd-prochot"]="0:0:755"
