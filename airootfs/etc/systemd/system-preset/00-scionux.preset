@@ -1,0 +1,5 @@
+# NetworkManager runs the network. The image boots with no machine ID, so systemd
+# then enables every unit its presets name, systemd-networkd among them, and the
+# installer copies that to the disk. networkd manages no link here, so its
+# wait-online held each boot's network-online.target for two minutes and failed.
+disable systemd-networkd*
