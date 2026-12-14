@@ -1,15 +1,22 @@
+# The dock (Plank), for every new user. Numbers are plain: Plank's are int32, and
+# one written as "uint32 24" is ignored, which left its defaults (48 px icons).
+# 'intelligent' keeps the dock in view and hides it only under a window; 'auto'
+# hid it until the pointer touched the last row of pixels, so it looked missing.
+# pressure-reveal waits for a push against the edge, which a VM's pointer never
+# sends: covered by a window, the dock couldn't be brought out there.
 [net/launchpad/plank/docks/dock1]
+alignment='center'
 current-workspace-only=false
-dock-items=['xfce4-file-manager.dockitem', 'org.kde.discover.dockitem', 'xfce-settings-manager.dockitem', 'io.missioncenter.MissionCenter.dockitem', 'xfce4-taskmanager.dockitem', 'xfce-backdrop-settings.dockitem', 'xfce4-screenshooter.dockitem', 'desktop.dockitem', 'org.gnome.baobab.dockitem', 'libreoffice-writer.dockitem', 'libreoffice-calc.dockitem', 'libreoffice-impress.dockitem', 'libreoffice-draw.dockitem', 'geany.dockitem', 'xfce4-terminal.dockitem', 'Alacritty.dockitem', 'code.dockitem', 'firefox.dockitem', 'chromium.dockitem', 'org.mozilla.Thunderbird.dockitem', 'timeshift-gtk.dockitem']
-hide-delay=uint32 50
-hide-mode='auto'
-icon-size=uint32 24
+dock-items=['xfce4-file-manager.dockitem', 'applications.dockitem', 'xfce-settings-manager.dockitem', 'org.kde.partitionmanager.dockitem', 'org.gnome.baobab.dockitem', 'xfce4-taskmanager.dockitem', 'plank-separator-1.dockitem', 'libreoffice-writer.dockitem', 'libreoffice-calc.dockitem', 'libreoffice-impress.dockitem', 'libreoffice-draw.dockitem', 'libreoffice-math.dockitem', 'org.gnome.Evince.dockitem', 'plank-separator-2.dockitem', 'org.flameshot.Flameshot.dockitem', 'Alacritty.dockitem', 'code.dockitem', 'xfce4-web-browser.dockitem', 'org.mozilla.Thunderbird.dockitem', 'firefox.dockitem', 'chromium.dockitem', 'guvcview.dockitem', 'obsidian.dockitem', 'plank-separator-3.dockitem', 'gimp.dockitem', 'org.inkscape.Inkscape.dockitem', 'timeshift-gtk.dockitem', 'xfce-backdrop-settings.dockitem', 'xfce4-screenshooter.dockitem', 'desktop.dockitem', 'plank-separator-4.dockitem', 'trash.dockitem']
+hide-delay=0
+hide-mode='intelligent'
+icon-size=24
+items-alignment='center'
 lock-items=false
-offset=int32 0
+offset=0
 pinned-only=false
 position='bottom'
 pressure-reveal=false
-theme='Default'
-unhide-delay=uint32 50
-zoom-enabled=true
-zoom-percent=uint32 200
+theme='Scionux'
+unhide-delay=0
+zoom-enabled=false

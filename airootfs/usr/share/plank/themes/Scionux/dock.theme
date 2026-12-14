@@ -1,0 +1,35 @@
+# Scionux's dock: a blue outline, 15 px corners, a dark see-through shelf.
+# Paddings and sizes are tenths of a percent of the icon size, times are in ms.
+[PlankTheme]
+TopRoundness=15
+BottomRoundness=15
+LineWidth=3
+OuterStrokeColor=30;;105;;183;;255
+FillStartColor=70;;70;;150;;200
+FillEndColor=50;;50;;50;;200
+InnerStrokeColor=0;;0;;0;;255
+
+[PlankDockTheme]
+HorizPadding=1
+TopPadding=1
+BottomPadding=1
+ItemPadding=4
+IndicatorSize=6
+IconShadowSize=2
+UrgentBounceHeight=1.6666666666666667
+LaunchBounceHeight=0.625
+FadeOpacity=1
+ClickTime=300
+UrgentBounceTime=600
+LaunchBounceTime=600
+ActiveTime=300
+SlideTime=500
+FadeTime=400
+HideTime=500
+GlowSize=30
+GlowTime=10000
+GlowPulseTime=2000
+UrgentHueShift=150
+ItemMoveTime=450
+CascadeHide=true
+BadgeColor=0;;0;;0;;0
