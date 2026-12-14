@@ -20,6 +20,23 @@ detect_hardware
 echo "customize_airootfs: build host Apple=$IS_APPLE Intel=$IS_INTEL (real gate = first boot)" >&2
 
 # ----------------------------------------------------------------------
+# The installer's libraries resolve. Calamares is built on the build machine
+# (pkgbuilds/calamares, makepkg against that machine's libraries) but runs
+# against the image's: when the two drift, the installer cannot start, and only
+# a click on it shows. 2026-12-13: built with kpmcore 26.08 (libkpmcore.so.13),
+# shipped beside kpmcore 26.12 (.so.14). Stop the build rather than ship that;
+# the fix is a rebuild of calamares (bump its pkgrel) on an up-to-date machine.
+# ----------------------------------------------------------------------
+missing="$(find /usr/bin/calamares /usr/lib/libcalamares*.so* /usr/lib/calamares \
+  -type f -name '*.so*' -o -type f -path /usr/bin/calamares 2>/dev/null \
+  | xargs -r ldd 2>/dev/null | grep 'not found' | sort -u || true)"
+if [[ -n $missing ]]; then
+  echo "customize_airootfs: the installer needs libraries this image lacks:" >&2
+  echo "$missing" >&2
+  exit 1
+fi
+
+# ----------------------------------------------------------------------
 # Locale & timezone (defaults; users override after install):
 #   change locale:   localectl set-locale LANG=de_DE.UTF-8
 #   change timezone: timedatectl set-timezone Europe/Berlin

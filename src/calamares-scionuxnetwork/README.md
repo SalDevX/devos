@@ -1,7 +1,7 @@
 # scionuxnetwork — Calamares "connect before you install" view module
 
-A C++/QML Calamares **view module** that is the **first page** of the Scionux
-installer. It detects a wired link, lists Wi-Fi networks (auto-refreshed), and
+A C++/QML Calamares **view module**, the Scionux installer's page after
+Welcome. It detects a wired link, lists Wi-Fi networks (auto-refreshed), and
 connects via `nmcli` — and is deliberately impossible to get stuck on: Next
 always works (`Config::isComplete()` is always true; Scionux installs offline),
 so the page has no Skip button of its own.
@@ -44,7 +44,7 @@ The runtime config is **not** here — it ships in the airootfs at
    `src/modules/CMakeLists.txt` auto-discovers and compiles it.
 3. The package installs `…/lib/calamares/modules/scionuxnetwork/` (the `.so` +
    generated `module.desc`) into the squashfs; the `.conf` comes from the airootfs.
-4. `settings.conf` lists `scionuxnetwork` first in the `show:` sequence.
+4. `settings.conf` lists `scionuxnetwork` right after `welcome` in the `show:` sequence.
 
 ## Behaviour
 

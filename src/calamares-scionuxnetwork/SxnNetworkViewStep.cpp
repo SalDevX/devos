@@ -39,7 +39,7 @@ SxnNetworkViewStep::isNextEnabled() const
 bool
 SxnNetworkViewStep::isBackEnabled() const
 {
-    return false;  // first page in the sequence — nothing to go back to
+    return true;  // back to Welcome, the page before it
 }
 
 bool

@@ -12,7 +12,7 @@ strings:
     shortVersionedName:  Scionux
     bootloaderEntryName: Scionux
     productUrl:          https://github.com/SalDevX/scionux
-    supportUrl:          https://wiki.archlinux.org
+    supportUrl:          https://github.com/SalDevX/scionux/issues/new
     knownIssuesUrl:      https://github.com/SalDevX/scionux/issues
     releaseNotesUrl:     https://github.com/SalDevX/scionux/releases
 
