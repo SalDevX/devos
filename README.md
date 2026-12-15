@@ -40,6 +40,21 @@ Boot the ISO. Click through the installer. Reboot into a fully configured XFCE d
 
 ---
 
+## Editions
+
+The installer asks which desktop to keep:
+
+| Edition | In short | Display | AI tools | Best for |
+|:---|:---|:---|:---|:---|
+| **Scionux XFCE** | Classic desktop, easy start | X11 | No | Most machines |
+| **Scionux DWM** | Lean tiling, AI tools, runs on a potato | X11 | Yes | Old and low-end hardware (the potato pick) |
+| **Scionux DWL** | Modern tiling, AI tools, Wayland | Wayland | Yes | Needs a GPU that handles Wayland well |
+| **Install all** | Trying every edition | X11 + Wayland | Yes | Depends on the session chosen |
+
+The ISO carries all three. The installer removes what the edition leaves out; with **Install all** they sit side by side, picked at the login screen.
+
+---
+
 ## Desktop
 
 | | |
@@ -154,7 +169,7 @@ WiFi connects automatically on first boot. The `wl` module loads at boot — ope
 2. Boot the USB on your target machine
 3. Connect to WiFi via the panel applet (Broadcom loads automatically)
 4. Double-click **"Install Scionux"** on the desktop
-5. Follow the steps: Location → Keyboard → Partitions → Users → Install → Reboot
+5. Follow the steps: Network → Edition → Location → Keyboard → Partitions → Users → Install → Reboot
 
 The installer erases the selected disk and configures `systemd-boot` with a GPT layout: 512 MiB ESP + ext4 root.
 

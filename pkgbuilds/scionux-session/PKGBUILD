@@ -12,11 +12,18 @@
 # llama.cpp and whisper.cpp are built static and for any x86-64 with AVX2, not
 # for the build machine's CPU (`make ai` uses GGML_NATIVE=ON for that).
 #
+# Split so that an edition can leave a part out (the installer's edition page,
+# airootfs/etc/calamares/modules/scionuxedition): scionux-session is the
+# programs both sessions share (and Xfce's first-login welcome), scionux-dwm and
+# scionux-dwl each a session's login entry, scionux-ai llama.cpp and
+# whisper.cpp. The ISO installs all four.
+#
 # Built by tools/build-aur-repo.sh via `local:pkgbuilds/scionux-session`, or by
 # hand: makepkg -s (with SXN_SESSION_SRC set while the profile is elsewhere).
 
-pkgname=scionux-session
-pkgver=r134.dfd0f43
+pkgbase=scionux-session
+pkgname=(scionux-session scionux-dwm scionux-dwl scionux-ai)
+pkgver=r136.5c2bd41
 pkgrel=1
 pkgdesc="Scionux's dwm and dwl sessions: bar, dock, menus, panels, lock, notifications and apps"
 arch=('x86_64')
@@ -25,7 +32,7 @@ license=('MIT' 'GPL-3.0-or-later')
 depends=('cairo' 'fontconfig' 'gcc-libs' 'glib2' 'glibc' 'libjpeg-turbo' 'librsvg'
          'libwebp' 'libx11' 'libxext' 'libxft' 'libxinerama' 'libxkbcommon' 'pango'
          'qt6-base' 'qt6-declarative' 'wayland' 'wlroots0.20' 'scenefx' 'pixman'
-         'fcft' 'libinput' 'openssl' 'xorg-xrandr' 'xorg-xprop' 'xorg-xrdb')
+         'fcft' 'libinput' 'xorg-xrandr' 'xorg-xprop' 'xorg-xrdb')
 makedepends=('git' 'cmake' 'ninja' 'pkgconf' 'rsync' 'wayland-protocols' 'tllist'
              'qt6-tools' 'libxcb' 'xcb-util-wm')
 options=('!debug' '!lto')
@@ -81,7 +88,7 @@ build() {
   cmake --build whisper.cpp/build --target whisper-cli
 }
 
-package() {
+package_scionux-session() {
   local src="$srcdir/scionux" dst="$pkgdir/usr/lib/scionux"
   local up=(dwm dwl dwlb folio llama.cpp whisper.cpp)
   # Scionux's own tree with the programs make built in it, without the upstream
@@ -97,17 +104,41 @@ package() {
   install -Dm755 "$src/dwl/dwl" "$dst/dwl/dwl"
   install -Dm755 "$src/dwlb/dwlb" "$dst/dwlb/dwlb"
   install -Dm755 "$src/folio/build/folio" "$dst/folio/build/folio"
+  # licences: Scionux's own, and each upstream's here (llama.cpp and
+  # whisper.cpp are scionux-ai's)
+  install -Dm644 "$src/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  for d in dwm dwl dwlb folio; do
+    install -Dm644 "$src/$d/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/$d.LICENSE"
+  done
+}
+
+# The login entries, as session/install.sh writes them.
+package_scionux-dwm() {
+  pkgdesc="Scionux DWM: lean dwm tiling on X11, at the login screen"
+  depends=('scionux-session')
+  license=('MIT')
+  sed "s|@ROOT@|/usr/lib/scionux|g" "$srcdir/scionux/session/dwm.desktop.in" \
+    | install -Dm644 /dev/stdin "$pkgdir/usr/share/xsessions/sxn-dwm.desktop"
+}
+
+package_scionux-dwl() {
+  pkgdesc="Scionux DWL: dwm-style tiling on Wayland, at the login screen"
+  depends=('scionux-session')
+  license=('MIT')
+  sed "s|@ROOT@|/usr/lib/scionux|g" "$srcdir/scionux/session/dwl.desktop.in" \
+    | install -Dm644 /dev/stdin "$pkgdir/usr/share/wayland-sessions/dwl.desktop"
+}
+
+# llama.cpp and whisper.cpp, built static, where the session looks for them.
+package_scionux-ai() {
+  pkgdesc="Scionux's AI tools: llama.cpp and whisper.cpp for the dwm and dwl sessions"
+  depends=('scionux-session' 'gcc-libs' 'glibc' 'openssl')
+  license=('MIT')
+  local src="$srcdir/scionux" dst="$pkgdir/usr/lib/scionux" d
   install -Dm755 -t "$dst/llama.cpp/build/bin" \
     "$src/llama.cpp/build/bin/llama-server" "$src/llama.cpp/build/bin/llama-cli"
   install -Dm755 -t "$dst/whisper.cpp/build/bin" "$src/whisper.cpp/build/bin/whisper-cli"
-  # licences: Scionux's own, and each upstream's
-  install -Dm644 "$src/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
-  for d in "${up[@]}"; do
+  for d in llama.cpp whisper.cpp; do
     install -Dm644 "$src/$d/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/$d.LICENSE"
   done
-  # the login entries, as session/install.sh writes them
-  sed "s|@ROOT@|/usr/lib/scionux|g" "$src/session/dwm.desktop.in" \
-    | install -Dm644 /dev/stdin "$pkgdir/usr/share/xsessions/sxn-dwm.desktop"
-  sed "s|@ROOT@|/usr/lib/scionux|g" "$src/session/dwl.desktop.in" \
-    | install -Dm644 /dev/stdin "$pkgdir/usr/share/wayland-sessions/dwl.desktop"
 }

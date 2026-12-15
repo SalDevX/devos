@@ -1,0 +1,5 @@
+---
+type:       "job"
+name:       "scionuxedition"
+interface:  "python"
+script:     "main.py"

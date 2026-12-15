@@ -1,10 +1,11 @@
 # Scionux fork of the AUR `calamares` PKGBUILD.
 #
-# Identical to upstream (same release tarball + sha256 + cmake flags) except for
-# prepare(), which injects Scionux's in-tree view module `scionuxnetwork` into the
-# Calamares source tree before the build. Calamares has no external module SDK,
-# so a C++/QML view module can only be built in-tree and shipped by rebuilding
-# Calamares from source.
+# Identical to upstream (same release tarball + sha256 + cmake flags) except that
+# packagechooserq is built (the edition page), and for prepare(), which injects
+# Scionux's in-tree view module `scionuxnetwork` into the Calamares source tree
+# before the build. Calamares has no external module SDK, so a C++/QML view
+# module can only be built in-tree and shipped by rebuilding Calamares from
+# source.
 #
 # Built by scionux/tools/build-aur-repo.sh via the `local:pkgbuilds/calamares`
 # entry in aur-build-list.txt. Keep pkgver / sha256sums in sync with the AUR
@@ -16,8 +17,8 @@
 _pkgname="calamares"
 pkgname="$_pkgname"
 pkgver=3.4.2
-pkgrel=4
-pkgdesc="Distribution-independent installer framework (Scionux build: + scionuxnetwork module)"
+pkgrel=5
+pkgdesc="Distribution-independent installer framework (Scionux build: + scionuxnetwork module, packagechooserq)"
 url="https://codeberg.org/Calamares/calamares"
 license=("GPL-3.0-or-later")
 arch=('i686' 'x86_64')
@@ -69,7 +70,7 @@ build() {
     initramfscfg
     interactiveterminal
     packagechooser
-    packagechooserq
+    # packagechooserq is built: the edition page (branding/scionux/edition.qml)
     services-openrc
   )
 

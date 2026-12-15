@@ -3,6 +3,15 @@ componentName: scionux
 welcomeStyleCalamares: false
 welcomeExpandingLogo: true
 
+# Calamares' default is 520 px tall, which the sidebar's ten steps (with the
+# edition page, 2026-12-15) and the logo overflow. 640 fits every Mac's screen.
+# noexpand: the window keeps that size. Calamares otherwise grows it to fit the
+# summary, up to the screen's free height but without the title bar and the
+# window's place, so on an 800 px screen the summary's buttons went below its
+# edge; the summary scrolls instead.
+windowSize: 1024px,640px
+windowExpanding: noexpand
+
 strings:
     productName:         Scionux
     shortProductName:    Scionux
