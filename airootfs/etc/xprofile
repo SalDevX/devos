@@ -25,3 +25,13 @@ esac
 # Per-machine panel setup: weather location from the installed timezone + dynamic
 # netload interface (runs before the panel starts so the panel picks it up).
 [ -x "$HOME/.config/scionux/panel-dynamic.sh" ] && "$HOME/.config/scionux/panel-dynamic.sh"
+
+# The animated welcome, at a user's first Xfce login only (scionux-session's
+# intro/; it keeps a stamp and never plays in the live session). Started before
+# the desktop, so the panel and the dock come up behind it. SDDM's Xsession
+# holds the session's command in its arguments; dwm's own script starts its one.
+case "$*" in
+  *startxfce4*)
+    [ -x /usr/lib/scionux/intro/sxn-intro ] && /usr/lib/scionux/intro/sxn-intro --first xfce &
+    ;;
+esac
