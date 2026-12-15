@@ -16,7 +16,7 @@
 # hand: makepkg -s (with SXN_SESSION_SRC set while the profile is elsewhere).
 
 pkgname=scionux-session
-pkgver=r122.57a126c
+pkgver=r134.dfd0f43
 pkgrel=1
 pkgdesc="Scionux's dwm and dwl sessions: bar, dock, menus, panels, lock, notifications and apps"
 arch=('x86_64')
