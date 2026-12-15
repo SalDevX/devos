@@ -175,6 +175,10 @@ if p.exists():
         b = re.sub(r'\n\s*<property name="(msl|offset|timezone)" type="[a-z]+" value="[^"]*"\s*/>', "", b)
         return b
     x = re.sub(r'( *)<property name="plugin-\d+" type="string" value="weather">.*?\n\1</property>', unset, x, flags=re.S)
+    # The menu's button is Scionux's mark (the profile's brand/mark.svg, in
+    # airootfs as the scionux icon), whatever this machine's panel shows.
+    x = re.sub(r'(<property name="button-icon" type="string" value=")[^"]*(")',
+               r'\1/usr/share/icons/hicolor/scalable/apps/scionux.svg\2', x)
     p.write_text(x)
 PY
 # Keyboard shortcuts that run a ~/.local/bin script the ISO doesn't carry (one

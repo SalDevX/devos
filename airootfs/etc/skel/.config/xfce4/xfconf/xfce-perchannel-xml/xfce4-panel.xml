@@ -189,7 +189,7 @@
     </property>
     <property name="plugin-24" type="string" value="showdesktop"/>
     <property name="plugin-25" type="string" value="whiskermenu">
-      <property name="button-icon" type="string" value="archlinux-logo"/>
+      <property name="button-icon" type="string" value="/usr/share/icons/hicolor/scalable/apps/scionux.svg"/>
       <property name="button-single-row" type="bool" value="false"/>
       <property name="button-title" type="string" value=""/>
       <property name="category-icon-size" type="int" value="2"/>
