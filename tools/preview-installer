@@ -23,12 +23,13 @@
 #
 # Close the installer and run it again to see a change; the nested X server
 # stays up between runs. Its log: $XDG_RUNTIME_DIR/sxn-installer-preview/
-#   SXN_AIROOTFS  the build's root (default /var/tmp/archiso-work/x86_64/airootfs)
+#   SXN_AIROOTFS  the build's root (default the work dir build-iso.sh leaves:
+#                 $SXN_BUILD/archiso-work/x86_64/airootfs, SXN_BUILD ~/scionux-build)
 #   SXN_PREVIEW   the nested display and its size (default :8 1280x800)
 #   SXN_NETDEMO   the network page's start: wifi (default), wired, empty or off
 set -euo pipefail
 profile="$(dirname "$(dirname "$(readlink -f "$0")")")"
-root="${SXN_AIROOTFS:-/var/tmp/archiso-work/x86_64/airootfs}"
+root="${SXN_AIROOTFS:-${SXN_BUILD:-$HOME/scionux-build}/archiso-work/x86_64/airootfs}"
 read -r disp size <<<"${SXN_PREVIEW:-:8 1280x800}"
 n="${disp#:}"
 [[ -x $root/usr/bin/calamares ]] || { echo "no ISO build at $root (SXN_AIROOTFS)" >&2; exit 1; }

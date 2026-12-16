@@ -44,18 +44,20 @@ ts() { date '+%Y-%m-%d %H:%M:%S'; }
 # exec bits) — exFAT raises "Operation not permitted". Packages with an
 # epoch (e.g. brave-bin 1:1.90.124-1) also produce filenames containing
 # ":" which exFAT refuses with "Invalid argument". Route BOTH the build
-# dir AND the package-output dir through /var/tmp, then copy the final
+# dir AND the package-output dir through the build area ($SXN_BUILD, by default
+# ~/scionux-build: the home partition, not the small root one), then copy the final
 # .pkg.tar.zst into $REPO_DIR with ":" → "_" so the exFAT repo accepts it.
 # repo-add reads the real version from PKGINFO inside the package, not
 # from the filename, so pacman semantics are preserved.
-BUILDDIR_BASE="/var/tmp/sxn-makepkg"
-PKGDEST_BASE="/var/tmp/sxn-makepkg-pkgs"
+SXN_BUILD="${SXN_BUILD:-$HOME/scionux-build}"
+BUILDDIR_BASE="$SXN_BUILD/makepkg"
+PKGDEST_BASE="$SXN_BUILD/pkgs"
 # SRCDEST must be SEPARATE from BUILDDIR: makepkg caches a 'name::git+...' source
 # at $SRCDEST/<name>, and its per-package build dir is $BUILDDIR/<pkgbase>. When a
 # PKGBUILD names its git checkout after the package (e.g. facetimehd-dkms uses
 # source=("$pkgname"::git+...)), those two paths collide if SRCDEST==BUILDDIR →
 # makepkg aborts with "... is not a clone of <url>". Keep them apart.
-SRCDEST_BASE="/var/tmp/sxn-makepkg-src"
+SRCDEST_BASE="$SXN_BUILD/src"
 mkdir -p "$BUILDDIR_BASE" "$PKGDEST_BASE" "$SRCDEST_BASE"
 
 ok=0; skip=0; failc=0

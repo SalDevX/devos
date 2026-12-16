@@ -3,7 +3,9 @@
 #
 # Usage: sudo bash scionux/tools/build-iso.sh [OUT_DIR]
 #
-# Work dir: /var/tmp/archiso-work  (real disk, not tmpfs — avoids OOM on /tmp)
+# Work dir: $SXN_BUILD/archiso-work, SXN_BUILD being ~/scionux-build of the user
+#   who ran sudo unless set: the home partition, not the root one (a build
+#   needs ~25 GB; real disk, not tmpfs — avoids OOM on /tmp)
 # Out dir:  /run/media/craftworkson/space2/archiso-out  (or $1 if given)
 # SXN_LOCAL: the local repo, when it isn't on space2 (e.g. one made by
 #   tools/repackage-installed.sh); [sxn-local] reads it for this build only.
@@ -17,7 +19,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROFILE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-WORK_DIR="/var/tmp/archiso-work"
+SXN_BUILD="${SXN_BUILD:-$(getent passwd "${SUDO_USER:-$USER}" | cut -d: -f6)/scionux-build}"
+WORK_DIR="$SXN_BUILD/archiso-work"
 SXN_LOCAL="${SXN_LOCAL:-/run/media/craftworkson/space2/sxn-local}"
 
 [[ $EUID -eq 0 ]] || { echo "Run as root: sudo bash scionux/tools/build-iso.sh"; exit 1; }
@@ -41,6 +44,8 @@ mkdir -p "$OUT_DIR"
 
 echo "==> Cleaning previous work dir: $WORK_DIR"
 rm -rf "$WORK_DIR"
+# the build area belongs to the user, though root makes the work dir in it
+[[ -d $SXN_BUILD ]] || install -d -o "${SUDO_USER:-root}" -g "$(id -gn "${SUDO_USER:-root}")" "$SXN_BUILD"
 
 # ---------------------------------------------------------------------------
 # Merge AUR-built package names into packages.x86_64 so mkarchiso installs
