@@ -12,6 +12,12 @@
 # llama.cpp and whisper.cpp are built static and for any x86-64 with AVX2, not
 # for the build machine's CPU (`make ai` uses GGML_NATIVE=ON for that).
 #
+# The boot splash's opening comes from here too: `sxn-intro --splash` draws the
+# first-login welcome's logo as frames (1x and 2x), which scionux-session puts
+# in the Plymouth theme's opening/ folder; the rest of the theme, its script
+# with the opening's numbers among it, is the profile's (airootfs, and
+# tools/gen-plymouth-assets.py).
+#
 # Split so that an edition can leave a part out (the installer's edition page,
 # airootfs/etc/calamares/modules/scionuxedition): scionux-session is the
 # programs both sessions share (and Xfce's first-login welcome), scionux-dwm and
@@ -23,7 +29,7 @@
 
 pkgbase=scionux-session
 pkgname=(scionux-session scionux-dwm scionux-dwl scionux-ai)
-pkgver=r136.5c2bd41
+pkgver=r139.1790a80
 pkgrel=1
 pkgdesc="Scionux's dwm and dwl sessions: bar, dock, menus, panels, lock, notifications and apps"
 arch=('x86_64')
@@ -76,6 +82,9 @@ prepare() {
 build() {
   cd "$srcdir/scionux"
   make -j"$(nproc)"
+  rm -rf "$srcdir/opening"
+  mkdir "$srcdir/opening"
+  intro/sxn-intro --splash "$srcdir/opening" 30
   make dwl
   cmake -S folio -B folio/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
   cmake --build folio/build
@@ -104,6 +113,10 @@ package_scionux-session() {
   install -Dm755 "$src/dwl/dwl" "$dst/dwl/dwl"
   install -Dm755 "$src/dwlb/dwlb" "$dst/dwlb/dwlb"
   install -Dm755 "$src/folio/build/folio" "$dst/folio/build/folio"
+  # the boot splash's opening, beside the profile's Plymouth theme
+  local theme="$pkgdir/usr/share/plymouth/themes/scionux/opening"
+  install -Dm644 -t "$theme/1x" "$srcdir"/opening/1x/*.png
+  install -Dm644 -t "$theme/2x" "$srcdir"/opening/2x/*.png
   # licences: Scionux's own, and each upstream's here (llama.cpp and
   # whisper.cpp are scionux-ai's)
   install -Dm644 "$src/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"

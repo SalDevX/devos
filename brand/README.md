@@ -6,4 +6,4 @@ Scionux's logo, copied from `brand/` in [SalDevX/scionux](https://github.com/Sal
 - `wordmark.svg`, `lockup.svg`: SCIONUX, and the mark beside it
 - `icon.svg`: SXN on a dark tile
 
-Drawn from these: the splash's `sxn-logo.png` (`tools/gen-plymouth-assets.py`), the boot menus' backgrounds (`tools/gen-boot-splash.py`), the installer's `logo.png` and `welcome.png`, and the site's `docs/favicon.svg`.
+Drawn from these: the boot menus' backgrounds (`tools/gen-boot-splash.py`), the installer's `logo.png` and `welcome.png`, and the site's `docs/favicon.svg`. The boot splash draws the logo from the session's outlines instead (`brand/mark.h` there): its frames are the first-login welcome's, made when the session package is built.

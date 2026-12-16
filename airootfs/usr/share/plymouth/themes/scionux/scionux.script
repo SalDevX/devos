@@ -1,12 +1,22 @@
-// Scionux Plymouth Theme v3
-// Dark background · the Scionux mark · macOS-style rounded pill progress bar.
-// Title: sxn-logo.png — the mark (SXN with the blue wedge), a picture, so the splash has
-//        NO early-boot font dependency (Image.Text + fc-match repeatedly rendered
-//        nothing in the initramfs → black screen). Regenerate the logo + bar PNGs
-//        with tools/gen-plymouth-assets.py (then gen-boot-splash.py for the menus).
+// Scionux Plymouth Theme v4
+// Dark background · the Scionux mark drawn as the first-login welcome draws it
+// (light traces SXN, the letters fill, the blue wedge drops into the X) ·
+// macOS-style rounded pill progress bar.
+// The opening: opening/1x/ and opening/2x/frame-NNN.png, played once and then
+//        held, drawn by `sxn-intro --splash` from the welcome's own drawing
+//        (the session repository's intro/sxn-intro.c) when the scionux-session
+//        package is built, which installs them here: the two never differ.
+//        Each frame is centred on the mark's middle, so it is placed by its
+//        size. The frames leave out the light behind the mark: halo.png is
+//        that light, drawn
+//        here under them, faint while the mark is traced and breathing once it
+//        is set, and scaled for the burst when the wedge lands.
+//        All pictures: the splash has NO early-boot font dependency (Image.Text
+//        + fc-match repeatedly rendered nothing in the initramfs → black screen).
 // Bar:  3-slice rounded pill — a LEFT semicircle cap + a stretched flat mid + a
 //        RIGHT semicircle cap, abutting with NO overlap, so the ends are cleanly
 //        rounded with no pinch at the joins and no alpha stacking on the gray track.
+//        It fades in once the wedge is set.
 
 Window.SetBackgroundTopColor(0.067, 0.067, 0.067);
 Window.SetBackgroundBottomColor(0.067, 0.067, 0.067);
@@ -30,63 +40,200 @@ if (mode != "shutdown" && mode != "reboot")
 screen_w = Window.GetWidth();
 screen_h = Window.GetHeight();
 
-// --- Title: the Scionux mark, pre-rendered (drawn at its native size) ---
-title_img    = Image("sxn-logo.png");
-title_sprite = Sprite(title_img);
-title_sprite.SetPosition(
-    Round(screen_w / 2 - title_img.GetWidth()  / 2),
-    Round(screen_h * 0.40 - title_img.GetHeight() / 2),
-    10
-);
+// Pictures at 1x, or at 2x on a screen this tall (a Retina Mac's 2880x1800).
+// Plymouth's own scale is held at 1 (plymouthd.conf's DeviceScale): at 2 it
+// draws a picture at twice its size, soft. Every size below is s times 1x's.
+s = 1;
+if (screen_h >= 1400) { s = 2; }
+dir = "1x/";
+if (s == 2) { dir = "2x/"; }
+
+// --- The opening -----------------------------------------------------------
+// <opening> (tools/gen-plymouth-assets.py puts sxn-intro's opening.script here)
+// The opening's numbers, from `sxn-intro --splash <dir> 30`: made, not
+// written. Pixels at 1x, from the mark's top left; seconds.
+OPENING_FPS = 30;
+OPENING_FRAMES = 118;
+MARK_W = 278; MARK_H = 100;                // the frames' middle is the box's
+HALO_X = 139; HALO_Y = 50; HALO_R = 270;    // the light behind: middle, radius
+BURST_X = 138; BURST_Y = 11.598;              // the burst: round the wedge's middle,
+BURST_R0 = 60; BURST_R1 = 330;            // growing from R0 to R1
+TRACE = 0.15; LAND = 2.1; END = 3.9;          // the light starts; the wedge is set; all still
+// </opening>
+
+mark_x = Round(screen_w / 2 - MARK_W * s / 2);
+mark_y = Round(screen_h * 0.40 - MARK_H * s / 2);
+mark_cx = mark_x + MARK_W * s / 2;     // whole pixels: MARK_W and MARK_H are even
+mark_cy = mark_y + MARK_H * s / 2;
+
+// Plymouth calls RefreshCallback this many times a second, at most: a refresh
+// that takes longer puts the next one off, so a busy boot gets fewer. The opening's
+// clock is Plymouth's own while it runs (the boot's time, which ProgressCallback
+// is given 30 times a second): a slow machine skips frames rather than playing
+// it slowly. It stands still at times: before plymouthd has its progress (it
+// gives 0 then), as while an encrypted disk's passphrase is asked for early in
+// the boot. After STILL refreshes without it moving, the opening counts
+// refreshes instead, and takes up the clock again where it is when it moves,
+// without a jump.
+Plymouth.SetRefreshRate(OPENING_FPS);
+STILL = 3;
+now = -1;          // the boot's time, from ProgressCallback; -1 until it comes
+seen = -1;         // the boot's time at the last refresh it moved
+still = 0;         // refreshes since it moved
+ot = 0;            // the opening's time
+
+// Frame names without turning numbers into text (the engine's number format is
+// not ours to rely on): three digits from a table.
+digit[0] = "0"; digit[1] = "1"; digit[2] = "2"; digit[3] = "3"; digit[4] = "4";
+digit[5] = "5"; digit[6] = "6"; digit[7] = "7"; digit[8] = "8"; digit[9] = "9";
+fun FrameName(n) {
+    h = Math.Int(n / 100);
+    t = Math.Int((n - h * 100) / 10);
+    return "opening/" + dir + "frame-" + digit[h] + digit[t] + digit[n - h * 100 - t * 10] + ".png";
+}
+
+// The frame on screen, its middle on the mark's. Each is read as it comes,
+// never all at once: decoded, the opening is ~30 MB at 1x and four times that at 2x.
+frame = Sprite();
+shown = -1;
+
+// The light behind the mark, at z 0 under everything.
+halo_img = Image("opening/" + dir + "halo.png");
+halo = Sprite(halo_img);
+halo.SetPosition(Round(mark_x + (HALO_X - HALO_R) * s), Round(mark_y + (HALO_Y - HALO_R) * s), 0);
+halo.SetOpacity(0);
+halo_a = 0;        // its opacity: changed only when it shows, since each change
+                   // redraws all of it
+
+// The burst: the same light, growing. Scaling a picture per frame is too slow,
+// so it is scaled here, once, to a few sizes between BURST_R0 and BURST_R1,
+// and the two sizes round the one wanted are cross-faded.
+BURSTS = 6;
+burst_r[0] = 0; burst_r[1] = 0.13; burst_r[2] = 0.30; burst_r[3] = 0.50; burst_r[4] = 0.74; burst_r[5] = 1;
+for (i = 0; i < BURSTS; i++) {
+    burst_r[i] = (BURST_R0 + (BURST_R1 - BURST_R0) * burst_r[i]) * s;
+    d = Round(2 * burst_r[i]);
+    burst_img[i] = halo_img.Scale(d, d);
+}
+burst_a = Sprite(); burst_a.SetOpacity(0);
+burst_b = Sprite(); burst_b.SetOpacity(0);
+burst_on = -1;     // the smaller size of the two shown, -1 none
+
+fun Part(t, from, len) { return Math.Clamp((t - from) / len, 0, 1); }
+fun OutCubic(p) { return 1 - (1 - p) * (1 - p) * (1 - p); }
+
+fun ShowBurst(t) {
+    after = t - LAND;
+    if (after <= 0 || after >= 1.2) {     // faint by then: 3% of its light
+        burst_a.SetOpacity(0);
+        burst_b.SetOpacity(0);
+        return;
+    }
+    r = (BURST_R0 + (BURST_R1 - BURST_R0) * OutCubic(Math.Min(after / 0.9, 1))) * s;
+    a = 0.75 * (1 - after / 1.5) * (1 - after / 1.5);
+    i = 0;
+    while (i < BURSTS - 2 && burst_r[i + 1] < r) { i++; }
+    w = Math.Clamp((r - burst_r[i]) / (burst_r[i + 1] - burst_r[i]), 0, 1);
+    if (i != burst_on) {
+        burst_a.SetImage(burst_img[i]);
+        burst_b.SetImage(burst_img[i + 1]);
+        burst_a.SetPosition(Round(mark_x + BURST_X * s - burst_img[i].GetWidth() / 2),
+                            Round(mark_y + BURST_Y * s - burst_img[i].GetHeight() / 2), 1);
+        burst_b.SetPosition(Round(mark_x + BURST_X * s - burst_img[i + 1].GetWidth() / 2),
+                            Round(mark_y + BURST_Y * s - burst_img[i + 1].GetHeight() / 2), 1);
+        global.burst_on = i;
+    }
+    burst_a.SetOpacity(a * (1 - w));
+    burst_b.SetOpacity(a * w);
+}
 
 // --- Progress bar: macOS-style rounded pill ------------------------------
 // Each cap is a semicircle of width rad (= bar_h/2); the mid is a flat strip
 // stretched between them. Pieces ABUT (no overlap), so the gray track keeps a
 // uniform alpha and the ends are cleanly rounded.
 bar_w = Round(screen_w * 0.30);
-bar_h = 8;                 // MUST match BAR_H in tools/gen-plymouth-assets.py
-rad   = bar_h / 2;         // = 4 — corner radius AND cap width
+bar_h = 8 * s;             // MUST match BAR_H in tools/gen-plymouth-assets.py, times s
+rad   = bar_h / 2;         // corner radius AND cap width
 bar_x = Round((screen_w - bar_w) / 2);
 bar_y = Round(screen_h * 0.64 - bar_h / 2);
+bar_alpha = 0;             // faded in once the wedge is set
+fill_on = 0;
 
 // Track (gray) — left cap + flat mid + right cap, all at z2 (they abut)
-trk_l_img = Image("bar_track_cap_l.png");
-trk_r_img = Image("bar_track_cap_r.png");
-trk_mid   = Image("bar_track_mid.png");
+trk_l_img = Image(dir + "bar_track_cap_l.png");
+trk_r_img = Image(dir + "bar_track_cap_r.png");
+trk_mid   = Image(dir + "bar_track_mid.png");
 trk_l = Sprite(trk_l_img);                            trk_l.SetPosition(bar_x,               bar_y, 2);
 trk_c = Sprite(trk_mid.Scale(bar_w - bar_h, bar_h)); trk_c.SetPosition(bar_x + rad,         bar_y, 2);
 trk_r = Sprite(trk_r_img);                            trk_r.SetPosition(bar_x + bar_w - rad, bar_y, 2);
 
 // Fill (near-white) — same shape, above the track (z3), grows L→R.
 // Hidden until there is room for the rounded nub (fill_w >= bar_h).
-fill_l_img = Image("bar_fill_cap_l.png");
-fill_r_img = Image("bar_fill_cap_r.png");
-fill_mid   = Image("bar_fill_mid.png");
-fill_l = Sprite(fill_l_img); fill_l.SetOpacity(0); fill_l.SetPosition(bar_x, bar_y, 3);
-fill_r = Sprite(fill_r_img); fill_r.SetOpacity(0); fill_r.SetPosition(bar_x, bar_y, 3);
-fill_c = Sprite(fill_mid.Scale(1, bar_h)); fill_c.SetOpacity(0); fill_c.SetPosition(bar_x + rad, bar_y, 3);
+fill_l_img = Image(dir + "bar_fill_cap_l.png");
+fill_r_img = Image(dir + "bar_fill_cap_r.png");
+fill_mid   = Image(dir + "bar_fill_mid.png");
+fill_l = Sprite(fill_l_img); fill_l.SetPosition(bar_x, bar_y, 3);
+fill_r = Sprite(fill_r_img); fill_r.SetPosition(bar_x, bar_y, 3);
+fill_c = Sprite(fill_mid.Scale(1, bar_h)); fill_c.SetPosition(bar_x + rad, bar_y, 3);
+
+// The bar's opacities from bar_alpha and whether there is fill to show.
+fun ShowBar() {
+    a = bar_alpha;
+    if (in_password == 1) { a = 0; }
+    trk_l.SetOpacity(a); trk_c.SetOpacity(a); trk_r.SetOpacity(a);
+    f = a * fill_on;
+    fill_l.SetOpacity(f); fill_c.SetOpacity(f); fill_r.SetOpacity(f);
+}
 
 fun ProgressCallback(duration, progress) {
+    global.now = duration;
     if (in_password == 1) { return; }   // don't repaint over the passphrase dialog
     fill_w = Round(bar_w * progress);
     if (fill_w < bar_h) {
-        fill_l.SetOpacity(0);
-        fill_c.SetOpacity(0);
-        fill_r.SetOpacity(0);
+        global.fill_on = 0;
     } else {
         mid_w = fill_w - bar_h;
         if (mid_w < 1) { mid_w = 1; }
-        fill_l.SetOpacity(1.0);
         fill_l.SetPosition(bar_x, bar_y, 3);
         fill_c.SetImage(fill_mid.Scale(mid_w, bar_h));
         fill_c.SetPosition(bar_x + rad, bar_y, 3);
-        fill_c.SetOpacity(1.0);
-        fill_r.SetOpacity(1.0);
         fill_r.SetPosition(bar_x + fill_w - rad, bar_y, 3);
+        global.fill_on = 1;
     }
+    ShowBar();
 }
 
-fun RefreshCallback() {}
+// One frame of the opening, then the mark held, its light breathing.
+fun RefreshCallback() {
+    if (now >= 0 && now != seen) {
+        if (seen >= 0 && still < STILL) { global.ot = ot + now - seen; }
+        global.seen = now;
+        global.still = 0;
+    } else {
+        global.still = still + 1;
+        if (still >= STILL) { global.ot = ot + 1 / OPENING_FPS; }
+    }
+    t = ot;
+    n = Math.Min(Math.Int(t * OPENING_FPS), OPENING_FRAMES - 1);
+    if (n != shown) {
+        img = Image(FrameName(n));
+        frame.SetImage(img);
+        frame.SetPosition(mark_cx - img.GetWidth() / 2, mark_cy - img.GetHeight() / 2, 5);
+        global.shown = n;
+    }
+    a = 0.13 * Part(t, TRACE, 1.2);
+    if (t > END) { a = 0.13 + 0.09 * (1 - Math.Cos(2 * Math.Pi * (t - END) / 5)) / 2; }
+    if (Math.Abs(a - halo_a) >= 0.008 || (a == 0.13 && halo_a != 0.13)) {
+        halo.SetOpacity(a);
+        global.halo_a = a;
+    }
+    ShowBurst(t);
+    b = Part(t, LAND, 0.6);
+    if (b != bar_alpha) {
+        global.bar_alpha = b;
+        ShowBar();
+    }
+}
 
 // --- LUKS passphrase dialog -----------------------------------------------
 // `plymouth ask-for-password` (the initramfs `encrypt` hook for root, and
@@ -96,7 +243,7 @@ fun RefreshCallback() {}
 // (the "hangs at the splash" symptom on encrypted installs; typing the
 // passphrase blind + Enter worked). Prompt text + bullets are pre-rendered
 // PNGs (gen-plymouth-assets.py) because Image.Text is dead in the initramfs.
-pw_prompt_img = Image("pw_prompt.png");
+pw_prompt_img = Image(dir + "pw_prompt.png");
 pw_prompt = Sprite(pw_prompt_img);
 pw_prompt.SetOpacity(0);
 pw_prompt.SetPosition(
@@ -105,27 +252,23 @@ pw_prompt.SetPosition(
     10
 );
 
-pw_bullet_img = Image("pw_bullet.png");
+pw_bullet_img = Image(dir + "pw_bullet.png");
 pw_d = pw_bullet_img.GetWidth();
-pw_gap = 6;
+pw_gap = 6 * s;
 PW_MAX = 24;   // bullets shown at most; longer passphrases just cap visually
 for (i = 0; i < PW_MAX; i++) {
     pw_bullet[i] = Sprite(pw_bullet_img);
     pw_bullet[i].SetOpacity(0);
 }
 
-in_password = 0;   // ProgressCallback must not repaint the fill over the dialog
-
-fun HideBar() {
-    trk_l.SetOpacity(0);  trk_c.SetOpacity(0);  trk_r.SetOpacity(0);
-    fill_l.SetOpacity(0); fill_c.SetOpacity(0); fill_r.SetOpacity(0);
-}
+in_password = 0;   // the bar must not repaint over the dialog
+ShowBar();
 
 // NB: writes inside `fun` are LOCAL unless prefixed `global.` — assigning
 // plain `in_password` here would shadow, not set, the flag above.
 fun DisplayPasswordCallback(prompt, bullets) {
     global.in_password = 1;
-    HideBar();
+    ShowBar();
     pw_prompt.SetOpacity(1);
     if (bullets > PW_MAX) { bullets = PW_MAX; }
     row_w = bullets * pw_d + (bullets - 1) * pw_gap;
@@ -145,8 +288,7 @@ fun DisplayNormalCallback() {
     global.in_password = 0;
     pw_prompt.SetOpacity(0);
     for (i = 0; i < PW_MAX; i++) { pw_bullet[i].SetOpacity(0); }
-    trk_l.SetOpacity(1); trk_c.SetOpacity(1); trk_r.SetOpacity(1);
-    // fill sprites come back on the next ProgressCallback tick
+    ShowBar();
 }
 
 Plymouth.SetBootProgressFunction(ProgressCallback);
