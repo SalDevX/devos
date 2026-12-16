@@ -1,4 +1,8 @@
 #!/bin/sh
-# Start the custom xfdashboard build. Do not use a symlink for this: the
-# window would be named after it instead of "xfdashboard".
-exec "$HOME/.local/opt/xfdashboard/bin/xfdashboard" "$@"
+# Start the dashboard: a build of the fork in ~/.local/opt when there is one
+# (for working on it), else the installed package, which is the fork too
+# (pkgbuilds/xfdashboard-custom). Do not use a symlink for this: the window
+# would be named after it instead of "xfdashboard".
+[ -x "$HOME/.local/opt/xfdashboard/bin/xfdashboard" ] &&
+    exec "$HOME/.local/opt/xfdashboard/bin/xfdashboard" "$@"
+exec /usr/bin/xfdashboard "$@"

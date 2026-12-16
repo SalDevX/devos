@@ -40,7 +40,7 @@ XFCE_DESKTOP = (
     "xfce4-timer-plugin", "xfce4-wavelan-plugin", "xfce4-weather-plugin",
     "xfce4-whiskermenu-plugin", "xfce4-windowck-plugin", "xfce4-xkb-plugin",
     "plank", "plank-theme-platus", "plank-theme-polar-fox",
-    "xfdashboard", "xfdashboard-theme-minimal",
+    "xfdashboard-custom", "xfdashboard-theme-minimal",
     "vala-panel-appmenu", "vala-panel-appmenu-locale",
     "vala-panel-appmenu-registrar", "vala-panel-appmenu-xfce",
     "mcos-mjv-xfce-edition",

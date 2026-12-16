@@ -5,8 +5,8 @@ Scionux Calamares job module: scionuxcleanup
 Removes live-ISO-only artefacts from the freshly installed target so the
 installed machine boots clean: the installer desktop shortcut, the Calamares
 config tree, the passwordless-sudo drop-in, the autostart launchers, the
-sxn-calamares wrapper, the getty autologin drop-in, and the leftover live
-'user' account (the live system is copied wholesale, so all of these would
+sxn-calamares wrapper, the getty autologin drop-in, the leftover live
+'user' account, and the installer's package itself (the live system is copied wholesale, so all of these would
 otherwise leak onto the installed disk).
 
 Native replacement for the former shellprocess@cleanup + cleanup.sh. Reads the
@@ -132,6 +132,17 @@ def _purge_live_user(root):
         pass
 
 
+def _remove_installer():
+    """The installer's own package. Its menu entry ("Install System") would
+    stay on the installed system, which has no use for it; -Rns takes along
+    only what nothing else there needs. A failure is only a warning."""
+    if libcalamares.utils.target_env_call(["pacman", "-Q", "calamares"]) != 0:
+        return
+    if libcalamares.utils.target_env_call(
+            ["pacman", "-Rns", "--noconfirm", "calamares"]) != 0:
+        libcalamares.utils.warning("scionuxcleanup: could not remove calamares")
+
+
 def run():
     """Remove live-only artefacts from the installed system. None on success."""
     root = libcalamares.globalstorage.value("rootMountPoint")
@@ -148,6 +159,7 @@ def run():
         _rm_tree(os.path.join(root, rel))
     _purge_home_shortcuts(root)
     _purge_live_user(root)
+    _remove_installer()
     _ensure_splash_cmdline(root)
 
     return None

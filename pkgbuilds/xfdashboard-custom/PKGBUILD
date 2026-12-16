@@ -1,0 +1,54 @@
+# Mission Control on the Xfce edition: Scionux's xfdashboard fork, with the
+# focus theme (search on top, the windows large in the middle, the desks and
+# the favourites sliding in from the edges), a window coming forward over a
+# blur when the pointer rests on it, and tiling layouts.
+#
+# It provides and conflicts with xfdashboard and installs to /usr, so the
+# skel's toggle script, its settings and lid.handler.sh run it as they ran the
+# AUR's. Built by tools/build-aur-repo.sh through the
+# `local:pkgbuilds/xfdashboard-custom` entry in aur-build-list.txt, pinned to a
+# commit of the fork's custom-features branch: move the pin to ship a newer one.
+# XFDASHBOARD_REPO=<path> builds from a local clone instead of GitHub.
+
+pkgname=xfdashboard-custom
+pkgver=1.1.0.r61.g6252035
+pkgrel=1
+pkgdesc="GNOME shell like dashboard for Xfce, with Hyprland style tiling layouts"
+arch=('x86_64')
+url="https://github.com/SalDevX/xfdashboard"
+license=('GPL-2.0-or-later')
+depends=('clutter' 'garcon' 'glib2' 'gtk3' 'libwnck3' 'libx11' 'libxcomposite'
+         'libxdamage' 'libxfce4ui' 'libxfce4util' 'libxinerama' 'xfconf')
+makedepends=('gettext' 'git' 'glib2-devel' 'meson')
+provides=('xfdashboard')
+conflicts=('xfdashboard')
+_commit=6252035c92463bd55b3a96a5a844d2c7ce0af6c9
+_repo=${XFDASHBOARD_REPO:-https://github.com/SalDevX/xfdashboard.git}
+[[ $_repo == /* ]] && _repo="file://$_repo"
+source=("xfdashboard::git+$_repo#commit=$_commit")
+sha256sums=('SKIP')
+
+pkgver()
+{
+	cd xfdashboard
+	git describe --long --tags --match 'xfdashboard-*' \
+		| sed 's/^xfdashboard-//;s/\([^-]*-g\)/r\1/;s/-/./g'
+}
+
+build()
+{
+	# XFDASHBOARD_NATIVE_FILE: meson native file, only needed without glib2-devel
+	arch-meson xfdashboard build \
+		${XFDASHBOARD_NATIVE_FILE:+--native-file "$XFDASHBOARD_NATIVE_FILE"}
+	meson compile -C build
+}
+
+check()
+{
+	meson test -C build --print-errorlogs
+}
+
+package()
+{
+	meson install -C build --destdir "$pkgdir"
+}

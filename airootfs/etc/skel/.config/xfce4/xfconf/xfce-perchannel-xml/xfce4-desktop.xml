@@ -6,7 +6,7 @@
     <property name="screen0" type="empty">
       <property name="monitoreDP-1" type="empty">
         <property name="workspace0" type="empty">
-          <property name="last-image" type="string" value="/usr/share/backgrounds/scionux/flower-of-life_space_calm2.png"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/scionux/boliviainteligente-37WxvlfW3to-unsplash.jpg"/>
           <property name="rgba1" type="array">
             <value type="double" value="0.98431372549019602"/>
             <value type="double" value="0.94509803921568625"/>
@@ -32,7 +32,7 @@
       </property>
       <property name="monitorDP-2" type="empty">
         <property name="workspace0" type="empty">
-          <property name="last-image" type="string" value="/usr/share/backgrounds/scionux/Seed of Life 2.jpg"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/scionux/boliviainteligente-37WxvlfW3to-unsplash.jpg"/>
           <property name="rgba1" type="array">
             <value type="double" value="0.98431372549019602"/>
             <value type="double" value="0.94509803921568625"/>

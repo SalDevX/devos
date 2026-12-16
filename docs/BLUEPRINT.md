@@ -84,7 +84,7 @@ Authoritative lists (use these for the ISO):
 **Window managers / desktop shells** (multi-WM box)
 Primary: `dwm` (built from source — *not* a package, see §6), `dwm-systray`(AUR)
 XFCE suite: `xfce4-session`, `xfwm4`, `xfdesktop`, `xfce4-panel` + ~30 `xfce4-*` plugins,
-`xfdashboard`(AUR), `xfwm4-themes`
+`xfdashboard-custom` (Scionux's fork, `pkgbuilds/`), `xfwm4-themes`
 Also installed: `i3-wm`, `i3status`, `openbox`, `komorebi`(AUR), `polybar`, `waybar`, `sxhkd`,
 `autotiling`, `rofi`(+`-calc`/`-emoji`), `dmenu`, `wofi`, `picom`(+`picom-jonaburg-git`), `plank`,
 `conky`, `devilspie2`, `touchegg`, `wmctrl`, `xdotool`, `xbindkeys`, `xcape`
@@ -215,8 +215,8 @@ Nerd fonts (`ttf-firacode-nerd`, `ttf-jetbrains-mono-nerd`, `ttf-hack-nerd`, `tt
 - Wallpapers from `~/Media/Images/Wallpaper-Bank/wallpapers/` (sacred-geometry set) — ship a default + rewrite paths
 - `single-workspace-mode=true`; desktop icons `icon-size=54`, `single-click=true`, `font=Noto Sans 10`
 
-**`xfdashboard`** (GNOME-overview-like)
-- `theme=xfdashboard-dark`, `enable-animations=false`, hot-corner enabled (`activation-corner=1`)
+**`xfdashboard`** (Mission Control: Scionux's fork, `pkgbuilds/xfdashboard-custom`)
+- `theme=xfdashboard-focus` (the fork's), `enable-animations=true`, hot-corner enabled (`activation-corner=1`)
 - plugins: `gnome-shell-search-provider`, `middle-click-window-close`; `switch-to-view-on-resume=builtin.windows`
 
 ---

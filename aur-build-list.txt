@@ -31,7 +31,7 @@ local:pkgbuilds/calamares       # GUI installer — Scionux fork of AUR calamare
 brave-bin                       # Brave browser — prebuilt binary release
 
 # --- Desktop Shell & Gestures ------------------------------------------------
-xfdashboard                     # XFCE Exposé-style overview / app switcher
+local:pkgbuilds/xfdashboard-custom   # Mission Control: Scionux's xfdashboard fork (focus theme); provides xfdashboard
 libinput-gestures               # Touchpad multi-touch gesture daemon (MacBook)
 zsh-theme-powerlevel10k         # Powerlevel10k — fast, feature-rich zsh prompt
 
@@ -174,7 +174,6 @@ libuvc                          # USB Video Class library (webcam support)
 spell                           # Ispell spell checker
 
 # --- From the build machine (2026-12-11): themes and libraries it runs ------
-blackarch-xfce-theme-git
 fzf-tab
 gruvbox-material-gtk-theme-git
 gtk-engines

@@ -62,7 +62,7 @@ The ISO carries all three. The installer removes what the edition leaves out; wi
 | **Window Manager** | XFCE 4 with xfwm4 compositing |
 | **Theme** | WhiteSur-Light GTK · Gruvbox-Plus-Dark icons |
 | **Dock** | Plank (macOS-style bottom dock) |
-| **App Overview** | xfdashboard — 4-finger swipe-up for GNOME-Shell-style overlay |
+| **Mission Control** | Scionux's xfdashboard fork, focus theme — F3 or a 4-finger swipe up |
 | **Terminal** | Alacritty → tmux → zsh with Powerlevel10k |
 | **Login** | TTY autologin → startx → XFCE (no display manager) |
 | **Gestures** | libinput-gestures: 4-finger swipe-up = overview, 3-finger = workspace switch |

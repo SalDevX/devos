@@ -163,6 +163,11 @@ rmdir "$ROOT/etc/systemd/system/getty@tty1.service.d" 2>/dev/null || true
 # pacman keyring reset never runs -> new package installs fail PGP verification.
 # (scionuxcleanup does the same for the GUI path.)
 rm -f "$ROOT/var/lib/scionux/firstboot-done"
+# The installer's package: its menu entry ("Install System") has no use on the
+# installed system. (scionuxcleanup does the same for the GUI path.)
+if arch-chroot "$ROOT" pacman -Q calamares >/dev/null 2>&1; then
+  arch-chroot "$ROOT" pacman -Rns --noconfirm calamares >/dev/null || echo "   (could not remove calamares)"
+fi
 
 # The CLI path keeps the live 'user' account, but its home was excluded from the
 # copy — recreate it from skel so login + startx work.
