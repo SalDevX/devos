@@ -23,6 +23,11 @@ project decisions it splits into two distros; Scionux takes only the developer h
 - **Boot:** systemd-boot (confirmed). Template in `scionux/installer/loader/`. Source root
   `PARTUUID=YOUR-PARTUUID-HERE` is **scrubbed** to `YOUR-PARTUUID-HERE`; `install.sh` auto-fills
   the real value from the mounted target at install time.
+  The Calamares install boots kernel-install's entries instead (`/boot/<machine-id>/<version>/`,
+  the command line from `/etc/kernel/cmdline`), which mkinitcpio's pacman hooks never write:
+  `60-sxn-kernel-entries-remove.hook` and `95-sxn-kernel-entries.hook` run
+  `sxn-kernel-entries` so a kernel upgrade, and any change to the initramfs (firmware, the
+  splash), reaches the boot. To make them by hand: `sudo sxn-kernel-entries add`.
 - **Login:** no display manager, **no greeter** (`arcade-greeter` dropped). Pure
   TTY → `startx` → XFCE, with optional `getty` autologin for a single user.
 - **Scrub:** `/home/user` → `/home/user`, PARTUUID, Wi-Fi SSIDs removed,

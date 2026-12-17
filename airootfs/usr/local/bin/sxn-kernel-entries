@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Scionux: keep kernel-install's boot entries with the kernels pacman installs.
+#
+# An installed Scionux boots the systemd-boot entries the installer made with
+# kernel-install: /boot/<entry token>/<version>/linux and initrd, the command
+# line from /etc/kernel/cmdline. mkinitcpio's own pacman hooks only write
+# /boot/vmlinuz-<kernel> and /boot/initramfs-<kernel>.img, which those entries
+# never read: without this, an upgraded kernel never boots (the old entry boots
+# the old kernel, its modules gone), and a new initramfs (firmware, the boot
+# splash, a hook) never reaches the boot.
+#
+#   sxn-kernel-entries remove   pacman's targets on stdin (usr/lib/modules/<v>/vmlinuz,
+#                               being removed): their entries go
+#   sxn-kernel-entries add      every installed kernel's entry made again, then
+#                               the entries of kernels no longer installed go,
+#                               if every one was made
+#
+# Run by 60-sxn-kernel-entries-remove.hook and 95-sxn-kernel-entries.hook. Where
+# the boot loader reads no such entries (the live ISO, its build, an install by
+# installer/install.sh, whose entries name /boot/vmlinuz-*) it does nothing.
+set -u
+
+boot=$(bootctl --print-boot-path 2>/dev/null) || exit 0
+token=$(cat /etc/kernel/entry-token 2>/dev/null || cat /etc/machine-id 2>/dev/null) || exit 0
+[[ -n $token && -d $boot/$token ]] || exit 0
+
+case ${1:-} in
+  remove)
+    while read -r path; do
+      kver=${path#usr/lib/modules/}
+      kver=${kver%/vmlinuz}
+      [[ -n $kver && $kver != */* ]] || continue
+      echo "==> Removing the boot entry for $kver"
+      kernel-install remove "$kver" || echo "==> WARNING: kernel-install remove $kver failed" >&2
+    done
+    ;;
+  add)
+    made=0 failed=0
+    for img in /usr/lib/modules/*/vmlinuz; do
+      [[ -f $img ]] || continue
+      kver=${img#/usr/lib/modules/}
+      kver=${kver%/vmlinuz}
+      echo "==> Making the boot entry for $kver"
+      if kernel-install add "$kver" "$img"; then
+        made=$((made + 1))
+      else
+        echo "==> ERROR: kernel-install add $kver failed" >&2
+        failed=1
+      fi
+    done
+    # an entry whose kernel is gone can't boot; keep them all unless every
+    # installed kernel has its entry again
+    if (( made > 0 && ! failed )); then
+      for dir in "$boot/$token"/*/; do
+        kver=$(basename "$dir")
+        [[ -f /usr/lib/modules/$kver/vmlinuz ]] && continue
+        echo "==> Removing the boot entry for $kver (no longer installed)"
+        kernel-install remove "$kver" || echo "==> WARNING: kernel-install remove $kver failed" >&2
+      done
+    fi
+    exit "$failed"
+    ;;
+  *)
+    echo "usage: sxn-kernel-entries add|remove" >&2
+    exit 2
+    ;;
+esac

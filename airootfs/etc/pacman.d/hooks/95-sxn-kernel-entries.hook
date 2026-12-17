@@ -1,0 +1,41 @@
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Target = usr/lib/modules/*/vmlinuz
+
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Target = usr/lib/initcpio/*
+Target = usr/lib/firmware/*
+Target = usr/lib/modules/*/extramodules/
+Target = usr/src/*/dkms.conf
+Target = usr/lib/systemd/systemd
+Target = usr/lib/systemd/systemd-udevd
+Target = usr/bin/cryptsetup
+Target = usr/bin/lvm
+Target = usr/bin/mdadm
+Target = usr/bin/pdata_tools
+Target = usr/lib/libcryptsetup.so
+Target = usr/lib/libp11-kit.so
+Target = usr/lib/libpcsclite.so
+Target = usr/lib/modprobe.d/
+Target = usr/lib/plymouth/*
+Target = usr/share/plymouth/themes/*
+
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = mkinitcpio
+
+[Action]
+# What changes a kernel or its initramfs (mkinitcpio's own triggers, and
+# Plymouth's, the boot splash's frames among them) makes the kernel-install
+# boot entries again: mkinitcpio's hook (90-) writes files they don't read.
+Description = Scionux: making the boot entries again (kernel-install)
+When = PostTransaction
+Exec = /usr/local/bin/sxn-kernel-entries add

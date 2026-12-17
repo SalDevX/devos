@@ -37,6 +37,7 @@ file_permissions=(
   ["/usr/local/bin/sxn-greeter-tty"]="0:0:755"
   ["/usr/local/bin/sxn-recovery-session"]="0:0:755"
   ["/usr/local/bin/sxn-firstboot"]="0:0:755"
+  ["/usr/local/bin/sxn-kernel-entries"]="0:0:755"
   # Found before /usr/bin/picom on PATH: at 644 PATH skipped it, and picom's glx
   # backend on a display without GPU acceleration froze the screen.
   ["/usr/local/bin/picom"]="0:0:755"

@@ -1,0 +1,12 @@
+[Trigger]
+Type = Path
+Operation = Remove
+Target = usr/lib/modules/*/vmlinuz
+
+[Action]
+# A kernel being removed takes its kernel-install boot entry with it
+# (sxn-kernel-entries). Upgrading a kernel removes the old version's vmlinuz.
+Description = Scionux: removing the boot entries of kernels being removed
+When = PreTransaction
+Exec = /usr/local/bin/sxn-kernel-entries remove
+NeedsTargets
