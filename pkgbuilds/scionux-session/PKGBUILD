@@ -29,7 +29,7 @@
 
 pkgbase=scionux-session
 pkgname=(scionux-session scionux-dwm scionux-dwl scionux-ai)
-pkgver=r139.1790a80
+pkgver=r141.bdaf982
 pkgrel=1
 pkgdesc="Scionux's dwm and dwl sessions: bar, dock, menus, panels, lock, notifications and apps"
 arch=('x86_64')
@@ -38,7 +38,8 @@ license=('MIT' 'GPL-3.0-or-later')
 depends=('cairo' 'fontconfig' 'gcc-libs' 'glib2' 'glibc' 'libjpeg-turbo' 'librsvg'
          'libwebp' 'libx11' 'libxext' 'libxft' 'libxinerama' 'libxkbcommon' 'pango'
          'qt6-base' 'qt6-declarative' 'wayland' 'wlroots0.20' 'scenefx' 'pixman'
-         'fcft' 'libinput' 'xorg-xrandr' 'xorg-xprop' 'xorg-xrdb')
+         'fcft' 'libinput' 'xorg-xrandr' 'xorg-xprop' 'xorg-xrdb'
+         'bubblewrap')
 makedepends=('git' 'cmake' 'ninja' 'pkgconf' 'rsync' 'wayland-protocols' 'tllist'
              'qt6-tools' 'libxcb' 'xcb-util-wm')
 options=('!debug' '!lto')
