@@ -28,6 +28,9 @@ project decisions it splits into two distros; Scionux takes only the developer h
   `60-sxn-kernel-entries-remove.hook` and `95-sxn-kernel-entries.hook` run
   `sxn-kernel-entries` so a kernel upgrade, and any change to the initramfs (firmware, the
   splash), reaches the boot. To make them by hand: `sudo sxn-kernel-entries add`.
+  Its layout (`partition.conf`): ESP, root with the discoverable root type, and home as a plain
+  Linux filesystem. Home with the discoverable home type made systemd's gpt-auto unlock an
+  encrypted home beside crypttab, and the boot fell to emergency mode.
 - **Login:** no display manager, **no greeter** (`arcade-greeter` dropped). Pure
   TTY → `startx` → XFCE, with optional `getty` autologin for a single user.
 - **Scrub:** `/home/user` → `/home/user`, PARTUUID, Wi-Fi SSIDs removed,
